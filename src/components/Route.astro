@@ -39,8 +39,8 @@ const shortName = (name: string) =>
             <div class:list={["stop", { "stop--last": i === n - 1 }]}>
               <a class="stop__card" href={"/targi/" + s.slug}>
                 {s.data.img && <img src={targThumb(s.data.img)} alt="" loading="lazy" />}
-                <span class="stop__date">{romanMonthYear(s.data.date)}</span>
                 <h3>{shortName(s.data.name)}</h3>
+                <span class="stop__date">{romanMonthYear(s.data.date)}</span>
                 <p title={s.data.location}>{s.data.location.replace(/,\s*Polska$/, "")}</p>
               </a>
               <i class="stop__pin" />
@@ -154,7 +154,7 @@ const shortName = (name: string) =>
 
   .stop__date {
     display: block;
-    margin-top: 0.75rem;
+    margin-top: 0.35rem;
     font: 700 0.92rem/1 var(--body);
     letter-spacing: 0.04em;
     color: var(--sodium);
@@ -162,7 +162,7 @@ const shortName = (name: string) =>
 
   h3 {
     font: 700 1rem/1.25 var(--body);
-    margin-top: 0.35rem;
+    margin-top: 0.75rem;
     transition: color 0.2s;
   }
 
@@ -253,7 +253,7 @@ const shortName = (name: string) =>
       grid-row: span 3;
     }
 
-    .stop__date {
+    h3 {
       margin-top: 0;
     }
 

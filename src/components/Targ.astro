@@ -18,8 +18,8 @@ function excerpt(text: string, maxLength = 180): string {
     {data.img ? <img src={targThumb(data.img)} alt="" loading="lazy" /> : <span class="targ__placeholder"></span>}
   </a>
   <div class="targ__text">
-    <time>{romanMonthYear(data.date)}</time>
     <h2><a href={"/targi/" + slug}>{data.name}</a></h2>
+    <time>{romanMonthYear(data.date)}</time>
     <p class="loc">{data.location}</p>
     {body && <p class="desc">{excerpt(body)}</p>}
     <div class="links">
@@ -85,6 +85,8 @@ function excerpt(text: string, maxLength = 180): string {
   }
 
   time {
+    display: block;
+    margin-top: 0.6rem;
     font: 700 0.95rem/1 var(--body);
     letter-spacing: 0.04em;
     color: var(--sodium);
@@ -92,7 +94,6 @@ function excerpt(text: string, maxLength = 180): string {
 
   h2 {
     font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-    margin-top: 0.5rem;
   }
 
   h2 a {

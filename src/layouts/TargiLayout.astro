@@ -36,8 +36,8 @@ const eventSchema = {
   <header class="page-head lamp">
     <div class="wrap">
       <a class="back" href="/targi">← Nasza trasa</a>
-      <time>{romanMonthYear(frontmatter.date)}</time>
       <h1>{frontmatter.name}</h1>
+      <time>{romanMonthYear(frontmatter.date)}</time>
       <p class="loc">{frontmatter.location}</p>
       {
         frontmatter.link && (
@@ -86,7 +86,7 @@ const eventSchema = {
     font: 700 1rem/1 var(--body);
     letter-spacing: 0.04em;
     color: var(--sodium);
-    margin-bottom: 0.8rem;
+    margin-top: 0.9rem;
   }
 
   .loc {
