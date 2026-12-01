@@ -4,7 +4,7 @@ import Targ from "../components/Targ.astro";
 import { getCollection } from "astro:content";
 import { year } from "../utils/date";
 
-// chronologicznie — od pierwszego przystanku do ostatniego
+// chronologicznie - od pierwszego przystanku do ostatniego
 const targi = (await getCollection("targi")).sort((a, b) => a.data.date - b.data.date);
 ---
 
@@ -15,7 +15,7 @@ const targi = (await getCollection("targi")).sort((a, b) => a.data.date - b.data
   <header class="page-head lamp">
     <div class="wrap">
       <h1>Nasza trasa</h1>
-      <p>Targi i wydarzenia, na których pokazywaliśmy Turbo Liar — od pierwszego stoiska do ostatniego.</p>
+      <p>Targi i wydarzenia, na których pokazywaliśmy Turbo Liar - od pierwszego stoiska do ostatniego.</p>
     </div>
   </header>
 

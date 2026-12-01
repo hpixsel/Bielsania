@@ -13,7 +13,7 @@ const flagship = (await getCollection("games"))
   .sort((a, b) => b.data.added - a.data.added)[0];
 
 const shots = flagship.data.imgs.map((i) => "/gry" + i);
-// ostatni zrzut to nocny "skrót" — reszta to ciepły świat opowieści
+// ostatni zrzut to nocny "skrót" - reszta to ciepły świat opowieści
 const warmShots = shots.slice(0, -1);
 const coldShot = shots[shots.length - 1];
 

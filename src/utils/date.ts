@@ -1,6 +1,6 @@
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
-/** "X 2025" — miesiąc rzymski jak na PRL-owskich datownikach */
+/** "X 2025" - miesiąc rzymski jak na PRL-owskich datownikach */
 export function romanMonthYear(ts: number): string {
   const d = new Date(ts);
   return `${ROMAN[d.getMonth()]} ${d.getFullYear()}`;

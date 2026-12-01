@@ -9,7 +9,7 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
-  /** strona z pełnoekranowym hero — menu startuje przezroczyste */
+  /** strona z pełnoekranowym hero - menu startuje przezroczyste */
   overlayNav?: boolean;
 }
 
@@ -100,7 +100,7 @@ const organizationSchema = {
 </html>
 
 <style is:global>
-  /* krój nagłówków na bazie logo Turbo Liar — generowany z tools/fonts (npm run fonts) */
+  /* krój nagłówków na bazie logo Turbo Liar - generowany z tools/fonts (npm run fonts) */
   @font-face {
     font-family: "Turbo Liar Display";
     src: url("/fonts/TurboLiarDisplay.otf") format("opentype");
@@ -131,7 +131,7 @@ const organizationSchema = {
     --sodium-glow: rgb(244 153 47 / 0.13);
     /* zanikająca czerwień */
     --red-glow: rgb(160 24 12 / 0.55);
-    /* skróty — milicyjny chłód */
+    /* skróty - milicyjny chłód */
     --cold: #9ab8e6;
     --cold-deep: #08111d;
 
@@ -143,7 +143,7 @@ const organizationSchema = {
   html {
     scroll-behavior: smooth;
     background: var(--night);
-    /* zawsze rezerwuj miejsce na pasek przewijania — krótkie strony (np. kontakt)
+    /* zawsze rezerwuj miejsce na pasek przewijania - krótkie strony (np. kontakt)
        nie przesuwają się wtedy w bok przy przełączaniu */
     scrollbar-gutter: stable;
   }
@@ -196,7 +196,7 @@ const organizationSchema = {
     text-wrap: balance;
   }
 
-  /* Turbo Liar ma małą wysokość x — nagłówki muszą być większe niż zwykle */
+  /* Turbo Liar ma małą wysokość x - nagłówki muszą być większe niż zwykle */
   h1 {
     font-size: clamp(2.8rem, 6vw, 4.8rem);
   }
@@ -218,7 +218,7 @@ const organizationSchema = {
   .lamp {
     position: relative;
     isolation: isolate;
-    /* stożek jest szerszy/wyższy niż sekcja — przycinamy go, inaczej na telefonie
+    /* stożek jest szerszy/wyższy niż sekcja - przycinamy go, inaczej na telefonie
        strona rozpycha się w bok, a pod stopką zostaje pusta przestrzeń */
     overflow: clip;
   }
@@ -269,7 +269,7 @@ const organizationSchema = {
       0 12px 60px -6px rgb(244 153 47 / 0.75);
   }
 
-  /* Steam — rozpoznawalny niebieski Valve */
+  /* Steam - rozpoznawalny niebieski Valve */
   .btn-steam {
     display: inline-flex;
     align-items: center;
@@ -416,7 +416,7 @@ const organizationSchema = {
     signal.addEventListener("abort", () => io.disconnect());
   });
 
-  // przy nawigacji bez przeładowania gtag nie liczy odsłon sam — wysyłamy je ręcznie
+  // przy nawigacji bez przeładowania gtag nie liczy odsłon sam - wysyłamy je ręcznie
   document.addEventListener("astro:after-swap", () => {
     const w = window as unknown as { gtag?: (...args: unknown[]) => void };
     w.gtag?.("event", "page_view", { page_location: location.href, page_title: document.title });

@@ -18,7 +18,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     <ul>
       {left.map((l) => <li><a href={l.href} class:list={{ active: isActive(l.href) }}>{l.label}</a></li>)}
     </ul>
-    <a class="nav__logo" href="/" aria-label="Bielsania — strona główna">
+    <a class="nav__logo" href="/" aria-label="Bielsania - strona główna">
       <img src="/logo.svg" alt="Bielsania" width="114" height="38" />
     </a>
     <ul>
@@ -42,7 +42,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 </header>
 
 <script>
-  // Jeden nasłuch na cały dokument, dodany raz — przy przejściach bez przeładowania
+  // Jeden nasłuch na cały dokument, dodany raz - przy przejściach bez przeładowania
   // menu jest podmieniane, a nasłuch dalej działa i nigdy się nie dubluje
   // (zdublowany nasłuch otwierał i od razu zamykał menu).
   const els = () => ({
@@ -90,7 +90,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     transition: background 0.4s;
   }
 
-  /* słaba, zanikająca czerwień za logo — wąski, pionowy promień,
+  /* słaba, zanikająca czerwień za logo - wąski, pionowy promień,
      który schodzi trochę poniżej paska, zamiast płaskiej "pastylki" */
   .nav::before {
     content: "";
@@ -127,7 +127,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     height: var(--nav-h);
   }
 
-  /* linia pod paskiem na górze strony — widać, że to menu, zanim pojawi się tło
+  /* linia pod paskiem na górze strony - widać, że to menu, zanim pojawi się tło
      (po przewinięciu zastępuje ją zwykła krawędź paska z tłem) */
   .nav__inner::after {
     content: "";

@@ -48,7 +48,7 @@ const { warm, cold, video } = Astro.props;
         ticking = false;
         const r = sec.getBoundingClientRect();
         // Przejście rozłożone na cały przejazd sekcji przez ekran:
-        // start — góra sekcji wchodzi od dołu, koniec — dół sekcji dochodzi do 15% od góry.
+        // start - góra sekcji wchodzi od dołu, koniec - dół sekcji dochodzi do 15% od góry.
         // Liniowo, żeby środek nie przyspieszał.
         const start = innerHeight;
         const end = innerHeight * 0.15 - r.height;
@@ -119,7 +119,7 @@ const { warm, cold, video } = Astro.props;
       linear-gradient(180deg, var(--night), transparent 22%);
   }
 
-  /* ziarno — ma być trochę nieprzyjemnie */
+  /* ziarno - ma być trochę nieprzyjemnie */
   .shortcut::after {
     content: "";
     position: absolute;

@@ -9,12 +9,12 @@ const poster = game.data.poster ? "/gry" + game.data.poster : undefined;
     <div class="story__head reveal">
       <blockquote>
         <h2>„Za komuny było lepiej”</h2>
-        <cite>— Józek Środa</cite>
+        <cite>- Józek Środa</cite>
       </blockquote>
       <div>
         <p>
           Bielsko-Biała, lata 70. i 80. Przy wigilijnym stole Józek Środa opowiada wnukowi, jak wyglądało życie
-          za komuny. Z czasem jego historie coraz bardziej odbiegają od rzeczywistości — nie ma w nich miejsca na
+          za komuny. Z czasem jego historie coraz bardziej odbiegają od rzeczywistości - nie ma w nich miejsca na
           nic nudnego ani smutnego.
         </p>
         <a class="link" href={"/gry/" + game.slug}>Więcej o grze</a>
@@ -32,7 +32,7 @@ const poster = game.data.poster ? "/gry" + game.data.poster : undefined;
       {
         shots.slice(0, 4).map((src: string, i: number) => (
           <a href={src} data-lightbox="story">
-            <img src={src} alt={`Turbo Liar — zrzut ekranu ${i + 1}`} loading="lazy" />
+            <img src={src} alt={`Turbo Liar - zrzut ekranu ${i + 1}`} loading="lazy" />
           </a>
         ))
       }

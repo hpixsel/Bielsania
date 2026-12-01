@@ -1,5 +1,5 @@
 /**
- * Uruchamia `init` przy każdym wejściu na stronę — także po nawigacji bez przeładowania
+ * Uruchamia `init` przy każdym wejściu na stronę - także po nawigacji bez przeładowania
  * (ClientRouter). Przekazany `signal` jest przerywany tuż przed podmianą strony, więc
  * nasłuchy dodane z `{ signal }` same się sprzątają i nie dublują.
  */
