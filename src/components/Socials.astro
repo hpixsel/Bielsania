@@ -1,45 +1,83 @@
 ---
 import socials from "./socials.json";
+const { heading = "Nasze social media" } = Astro.props;
 ---
 
-<div class="socials wrapper">
-    {socials.socials.map((social) => (
-        <a href={social.link} target="_blank">
-            <img src={`/socials/${social.img}`} alt={social.name} />
-        </a>
-    ))}
-</div>
+<section class="social lamp" id="social">
+  <div class="wrap reveal">
+    {heading && <h2>{heading}</h2>}
+    <div class="tiles">
+      {
+        socials.socials.map((s) => (
+          <a href={s.link} target="_blank" rel="noopener">
+            <img src={`/socials/${s.img}`} alt={s.name} width="188" height="250" loading="lazy" />
+          </a>
+        ))
+      }
+    </div>
+    <p class="support">
+      Chcesz nas wesprzeć?
+      <a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">
+        <img src="/svgs/patronite.svg" alt="" width="19" height="24" />Patronite
+      </a>
+    </p>
+  </div>
+</section>
 
 <style>
-    .socials {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        row-gap: 0.75rem;
-        margin-block: 4rem;
-    }
+  .social {
+    padding-block: clamp(4rem, 8vw, 6rem) 0;
+    text-align: center;
+  }
 
-    .socials > a {
-        width: calc(100% / 3);
-        filter: grayscale(100%);
-        transition:
-            filter 200ms ease-in-out,
-            transform 200ms ease-in-out;
-    }
+  h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+  }
 
-    .socials > a:is(:hover, :focus) {
-        filter: grayscale(0%);
-        transform: scale(1.1);
-    }
+  .tiles {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.6rem, 2vw, 1.4rem);
+    margin-top: 2.2rem;
+  }
 
-    @media (min-width: 60rem) {
-        .socials {
-            margin-block: 5rem;
-        }
+  .tiles a {
+    width: clamp(58px, 11vw, 112px);
+    filter: grayscale(1) brightness(0.85);
+    transition:
+      filter 0.25s,
+      transform 0.25s;
+  }
 
-        .socials > a {
-            width: calc(100% / 5);
-        }
-    }
+  .tiles a:hover,
+  .tiles a:focus-visible {
+    filter: none;
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  .support {
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .support a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: 0.4rem;
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+
+  .support img {
+    height: 20px;
+    width: auto;
+  }
+
+  .support a:hover {
+    color: var(--sodium-hi);
+  }
 </style>

@@ -2,46 +2,70 @@
 import Layout from "../layouts/Layout.astro";
 import Person from "../components/Person.astro";
 import { getCollection } from "astro:content";
-const allTeammates = await getCollection("team");
-const allTeammatesSorted = allTeammates.sort((x: any, y: any) => {
-  return x.data.name.localeCompare(y.data.name);
-});
+
+const team = (await getCollection("team")).sort((a, b) => a.data.name.localeCompare(b.data.name));
 ---
 
 <Layout
-  title="Zespół"
+  title="O nas"
   description="Poznaj zespół Bielsania Entertainment – twórców gry Turbo Liar: Rust & Fast z Bielska-Białej."
 >
-  <div class="team wrapper">
-    <h1 class="team__heading">Nasz <span>zespół</span></h1>
-    {
-      allTeammatesSorted.map((person: any) => {
-        return <Person body={person.body} data={person.data} />;
-      })
-    }
-  </div>
+  <header class="page-head lamp">
+    <div class="wrap intro">
+      <div>
+        <h1>Kim jesteśmy</h1>
+        <p>
+          Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI wieku. Dzięki nim możemy przekazać
+          to, na czym nam zależy najbardziej — klimat.
+        </p>
+        <p>
+          Wszystko zaczęło się w technikum, od wizji gry, która pokaże polskie realia w cyfrowym świecie. Długa
+          praca i nauka zaczęły przynosić efekty, a my dostaliśmy szansę, żeby pokazać Wam coś, co — wierzymy —
+          pobudzi wyobraźnię i skłoni do refleksji.
+        </p>
+      </div>
+      <img src="/img/panel.webp" alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar" width="770" height="450" />
+    </div>
+  </header>
+
+  <section class="team">
+    <div class="wrap">
+      <h2 class="reveal">Zespół</h2>
+      <div class="team__list">
+        {team.map((p) => <Person body={p.body} data={p.data} />)}
+      </div>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  .team {
+  .intro {
     display: grid;
-    gap: 4rem;
-    margin-top: 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
   }
 
-  .team__heading {
-    font-size: 1.5rem;
-    text-align: center;
+  .intro img {
+    border-radius: 4px;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
   }
 
-  .team__heading span {
-    color: var(--clr-accent);
+  .team {
+    padding-top: clamp(3rem, 6vw, 5rem);
   }
 
-  @media (min-width: 60rem) {
-    .team__heading {
-      font-size: 4rem;
-      margin-top: 4rem;
+  .team__list {
+    display: grid;
+    gap: clamp(4rem, 8vw, 6.5rem);
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
     }
   }
 </style>

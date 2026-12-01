@@ -5,7 +5,9 @@ title: "Turbo Liar: Rust & Fast"
 description: "Turbo Liar: Rust & Fast – narracyjna gra wyścigowa osadzona w realiach PRL. Wspomnienia Józka Środy z Bielska-Białej, pełne motoryzacji i niezwykłych historii."
 steam: "https://store.steampowered.com/app/3633880/Turbo_Liar_Rust__Fast/"
 gamejolt: ""
-imgs: ["/tsp/TLRF2.png", "/tsp/TLRF1.png"]
+logo: "/tsp/logo.png"
+poster: "/tsp/jozek.webp"
+imgs: ["/tsp/TLRF1.webp", "/tsp/TLRF2.webp", "/tsp/2.webp", "/tsp/3.webp", "/tsp/1.webp"]
 team:
   [
     {

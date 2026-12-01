@@ -2,67 +2,85 @@
 import Layout from "../layouts/Layout.astro";
 import Targ from "../components/Targ.astro";
 import { getCollection } from "astro:content";
-const allTargi = await getCollection("targi");
-const allTargiSorted = allTargi
-  .sort((x: any, y: any) => x.data.date - y.data.date)
-  .reverse();
+import { year } from "../utils/date";
+
+// chronologicznie — od pierwszego przystanku do ostatniego
+const targi = (await getCollection("targi")).sort((a, b) => a.data.date - b.data.date);
 ---
 
 <Layout
   title="Targi"
   description="Historia targów i wydarzeń branżowych, w których wzięło udział studio Bielsania Entertainment."
 >
-  <div class="targi wrapper">
-    <h1 class="targi__heading">Historia <span>targów</span></h1>
+  <header class="page-head lamp">
+    <div class="wrap">
+      <h1>Nasza trasa</h1>
+      <p>Targi i wydarzenia, na których pokazywaliśmy Turbo Liar — od pierwszego stoiska do ostatniego.</p>
+    </div>
+  </header>
+
+  <div class="wrap">
     {
-      allTargiSorted.length > 0 ? (
-        <div class="targi__list">
-          {allTargiSorted.map((targ: any) => (
-            <Targ body={targ.body} data={targ.data} slug={targ.slug} />
+      targi.length > 0 ? (
+        <div class="road">
+          {targi.map((t, i) => (
+            <>
+              {(i === 0 || year(t.data.date) !== year(targi[i - 1].data.date)) && (
+                <span class="year">{year(t.data.date)}</span>
+              )}
+              <Targ body={t.body} data={t.data} slug={t.slug} last={i === targi.length - 1} />
+            </>
           ))}
         </div>
       ) : (
-        <p class="targi__empty">Wkrótce pojawi się tutaj historia targów.</p>
+        <p class="muted">Wkrótce pojawi się tutaj historia targów.</p>
       )
     }
   </div>
 </Layout>
 
 <style>
-  .targi {
+  .road {
+    --road-offset: clamp(2.4rem, 5vw, 4rem);
+    position: relative;
+    display: grid;
+    gap: clamp(3rem, 6vw, 4.5rem);
+    padding-left: var(--road-offset);
     margin-top: 1rem;
   }
 
-  .targi__heading {
-    font-size: 1.5rem;
-    text-align: center;
-  }
-
-  .targi__heading span {
-    color: var(--clr-accent);
-  }
-
-  .targi__list {
-    display: grid;
-    gap: 4rem;
-    margin-top: 3rem;
-  }
-
-  .targi__empty {
-    margin-top: 3rem;
-    text-align: center;
-    color: var(--clr-text-300);
-  }
-
-  @media (min-width: 60rem) {
-    .targi__heading {
-      font-size: 4rem;
-      margin-top: 4rem;
+  /* na telefonie odsuń drogę od krawędzi, żeby tabliczka z rokiem się mieściła */
+  @media (max-width: 600px) {
+    .road {
+      margin-left: 1.1rem;
     }
+  }
 
-    .targi__list {
-      gap: 5rem;
-      margin-top: 5rem;
-    }
+  /* pionowa droga z przerywaną linią */
+  .road::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1rem;
+    bottom: 0;
+    width: 30px;
+    translate: -50% 0;
+    background:
+      repeating-linear-gradient(180deg, rgb(244 153 47 / 0.55) 0 22px, transparent 22px 44px) center / 3px 100% no-repeat,
+      var(--asphalt);
+  }
+
+  .year {
+    position: relative;
+    justify-self: start;
+    margin-left: calc(-1 * var(--road-offset));
+    translate: -50% 0;
+    z-index: 2;
+    font: 700 0.85rem/1 var(--body);
+    letter-spacing: 0.1em;
+    background: #efe5cf;
+    color: #1b150d;
+    padding: 0.35rem 0.5rem;
+    border-radius: 2px;
   }
 </style>

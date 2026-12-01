@@ -1,24 +1,13 @@
 ---
 import Layout from "./Layout.astro";
+import { romanMonthYear, targImg, targThumb } from "../utils/date";
 
 const { frontmatter } = Astro.props;
 
-function formatDate(timestamp: number): string {
-  const date = new Date(timestamp);
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const yyyy = date.getFullYear();
-
-  return `${mm}.${yyyy}`;
-}
-
 const galleryImgs: string[] =
-  frontmatter.imgs && frontmatter.imgs.length > 0
-    ? frontmatter.imgs
-    : frontmatter.img
-      ? [frontmatter.img]
-      : [];
+  frontmatter.imgs && frontmatter.imgs.length > 0 ? frontmatter.imgs : frontmatter.img ? [frontmatter.img] : [];
 
-const coverImage = galleryImgs[0] ? "/targi/" + galleryImgs[0] : undefined;
+const coverImage = galleryImgs[0] ? targImg(galleryImgs[0]) : undefined;
 
 const eventSchema = {
   "@context": "https://schema.org",
@@ -29,9 +18,7 @@ const eventSchema = {
     "@type": "Place",
     name: frontmatter.location,
   },
-  ...(coverImage
-    ? { image: new URL(coverImage, Astro.site).toString() }
-    : {}),
+  ...(coverImage ? { image: new URL(coverImage, Astro.site).toString() } : {}),
   organizer: {
     "@type": "Organization",
     name: "Bielsania Entertainment",
@@ -45,143 +32,95 @@ const eventSchema = {
   image={coverImage}
 >
   <script type="application/ld+json" set:html={JSON.stringify(eventSchema)} />
-  <div class="targi_layout wrapper">
-    <div class="targi_layout__top">
-      <p class="targi_layout__date">{formatDate(frontmatter.date)}</p>
+
+  <header class="page-head lamp">
+    <div class="wrap">
+      <a class="back" href="/targi">← Nasza trasa</a>
+      <time>{romanMonthYear(frontmatter.date)}</time>
       <h1>{frontmatter.name}</h1>
-      <p class="targi_layout__location">{frontmatter.location}</p>
+      <p class="loc">{frontmatter.location}</p>
       {
-        frontmatter?.link ? (
-          <a class="btn2" href={frontmatter.link} target="_blank">
-            Odwiedź stronę targów
+        frontmatter.link && (
+          <a class="btn-ghost" href={frontmatter.link} target="_blank" rel="noopener">
+            Strona wydarzenia ↗
           </a>
-        ) : (
-          ""
         )
       }
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="prose reveal">
+      <slot />
     </div>
 
     {
       galleryImgs.length > 0 && (
-        <div class="targi_layout__imgs">
-          <div class="targi_layout__imgs__slides">
-            {galleryImgs.map((img: string, id: number) => (
-              <img id={"slide-" + id} src={"/targi/" + img} alt="" />
-            ))}
-          </div>
-          {galleryImgs.length > 1 && (
-            <div class="targi_layout__imgs__nav">
-              {galleryImgs.map((img: string, id: number) => (
-                <a href={"#slide-" + id}>
-                  <img src={"/targi/" + img} alt={frontmatter.name + " – zdjęcie " + (id + 1)} />
-                </a>
-              ))}
-            </div>
-          )}
+        <div class="photos reveal">
+          {galleryImgs.map((img, i) => (
+            <a href={targImg(img)} data-lightbox="targ">
+              <img src={targThumb(img)} alt={`${frontmatter.name} – zdjęcie ${i + 1}`} loading="lazy" />
+            </a>
+          ))}
         </div>
       )
     }
-
-    <div class="targi_layout__content">
-      <slot />
-    </div>
   </div>
 </Layout>
 
 <style>
-  .targi_layout {
-    margin-top: 1.5rem;
+  .back {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
   }
 
-  .targi_layout__date {
-    color: var(--clr-accent);
-    font-size: 0.875rem;
+  .back:hover {
+    color: var(--sodium-hi);
   }
 
-  .targi_layout__top h1 {
-    margin-top: 0.5rem;
-    font-size: 1.75rem;
+  time {
+    display: block;
+    font: 700 1rem/1 var(--body);
+    letter-spacing: 0.04em;
+    color: var(--sodium);
+    margin-bottom: 0.8rem;
   }
 
-  .targi_layout__location {
-    margin-top: 0.25rem;
-    color: var(--clr-text-300);
+  .loc {
+    color: var(--muted) !important;
   }
 
-  .targi_layout__top .btn2 {
-    margin-top: 1rem;
+  .btn-ghost {
+    margin-top: 1.8rem;
   }
 
-  .targi_layout__imgs {
-    margin-top: 1.5rem;
-    width: 100%;
+  .prose {
+    font-size: 1.06rem;
+  }
+
+  .photos {
+    columns: 3 260px;
+    column-gap: 0.8rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .photos a {
+    display: block;
+    break-inside: avoid;
+    margin-bottom: 0.8rem;
+    border-radius: 4px;
     overflow: hidden;
   }
 
-  .targi_layout__imgs__slides {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .targi_layout__imgs__slides img {
-    min-width: 100%;
-    max-width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
-    background-color: var(--clr-primary-300);
-    border-radius: 0.25rem;
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-margin-top: 15rem;
-  }
-
-  .targi_layout__imgs__slides > * + * {
-    margin-left: 1rem;
-  }
-
-  .targi_layout__imgs__nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-
-  .targi_layout__imgs__nav > * {
+  .photos img {
     width: 100%;
-    overflow: hidden;
-    border-radius: 0.25rem;
+    transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .targi_layout__imgs__nav img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
-    background-color: var(--clr-primary-300);
-  }
-
-  .targi_layout__content {
-    margin-top: 1.5rem;
-  }
-
-  .targi_layout__content :global(p) {
-    margin-top: 1rem;
-  }
-
-  @media (min-width: 60rem) {
-    .targi_layout__top h1 {
-      font-size: 2.5rem;
-    }
-
-    .targi_layout__imgs {
-      margin-top: 2rem;
-    }
-
-    .targi_layout__imgs__nav {
-      margin-top: 2rem;
-      gap: 2rem;
-    }
+  .photos a:hover img {
+    scale: 1.03;
   }
 </style>

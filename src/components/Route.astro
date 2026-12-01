@@ -1,0 +1,286 @@
+---
+/* Trasa: targi chronologicznie, od najstarszych — jak przystanki na drodze */
+import { getCollection } from "astro:content";
+import { romanMonthYear, year, targThumb } from "../utils/date";
+
+const stops = (await getCollection("targi")).sort((a, b) => a.data.date - b.data.date);
+const n = stops.length;
+const GAP = "1.1rem";
+
+/** pozycja tabliczki z rokiem: na drodze, tuż przed przystankiem i */
+const yearLeft = (i: number) =>
+  i === 0
+    ? "left:-3.4rem"
+    : `left:calc((100% - ${n - 1} * ${GAP}) / ${n} * ${i} + ${i} * ${GAP} - ${GAP} / 2); translate:-50% -50%`;
+
+const shortName = (name: string) =>
+  name
+    .replace(/\s\d{4}.*$/, "")
+    .toLowerCase()
+    .replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase())
+    .replace(/^Bitad$/, "BITAD");
+---
+
+<section class="route-sec lamp">
+  <div class="wrap">
+    <header class="reveal">
+      <h2>Nasza trasa</h2>
+      <a class="link" href="/targi">Wszystkie targi</a>
+    </header>
+    <div class="route reveal" style={`--n:${n}; --gap:${GAP}`}>
+      {
+        stops.map((s, i) => (
+          <>
+            {(i === 0 || year(s.data.date) !== year(stops[i - 1].data.date)) && (
+              <span class="year" style={yearLeft(i)}>
+                {year(s.data.date)}
+              </span>
+            )}
+            <div class:list={["stop", { "stop--last": i === n - 1 }]}>
+              <a class="stop__card" href={"/targi/" + s.slug}>
+                {s.data.img && <img src={targThumb(s.data.img)} alt="" loading="lazy" />}
+                <span class="stop__date">{romanMonthYear(s.data.date)}</span>
+                <h3>{shortName(s.data.name)}</h3>
+                <p title={s.data.location}>{s.data.location.replace(/,\s*Polska$/, "")}</p>
+              </a>
+              <i class="stop__pin" />
+            </div>
+          </>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .route-sec {
+    --lamp-x: 30%;
+    padding-block: clamp(4rem, 8vw, 6rem) clamp(1.5rem, 3vw, 2.5rem);
+    overflow-x: clip;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .route {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    gap: 0 var(--gap);
+    margin-top: 1.5rem;
+  }
+
+  /* asfalt z przerywaną linią */
+  .route::before {
+    content: "";
+    position: absolute;
+    left: -100vw;
+    right: -100vw;
+    top: 50%;
+    height: 44px;
+    translate: 0 -50%;
+    background:
+      repeating-linear-gradient(90deg, rgb(244 153 47 / 0.55) 0 26px, transparent 26px 52px) center / 100% 3px no-repeat,
+      var(--asphalt);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.04),
+      inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .stop {
+    display: grid;
+    grid-template-rows: 1fr 44px 1fr;
+    position: relative;
+  }
+
+  .stop__card {
+    display: block;
+    text-decoration: none;
+    padding-block: 1.1rem;
+  }
+
+  .stop:nth-of-type(odd) .stop__card {
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .stop:nth-of-type(even) .stop__card {
+    grid-row: 3;
+    align-self: start;
+  }
+
+  /* łącznik między kartą a drogą */
+  .stop:nth-of-type(odd) .stop__card::after,
+  .stop:nth-of-type(even) .stop__card::before {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 1.1rem;
+    margin-inline: auto;
+    background: rgb(244 153 47 / 0.4);
+  }
+
+  .stop:nth-of-type(odd) .stop__card::after {
+    margin-top: 0.9rem;
+    margin-bottom: -1.1rem;
+  }
+
+  .stop:nth-of-type(even) .stop__card::before {
+    margin-top: -1.1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .stop__card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+    filter: saturate(0.85);
+    transition: filter 0.3s;
+  }
+
+  .stop__card:hover img {
+    filter: saturate(1.05);
+  }
+
+  .stop__card:hover h3 {
+    color: var(--sodium-hi);
+  }
+
+  .stop__date {
+    display: block;
+    margin-top: 0.75rem;
+    font: 700 0.92rem/1 var(--body);
+    letter-spacing: 0.04em;
+    color: var(--sodium);
+  }
+
+  h3 {
+    font: 700 1rem/1.25 var(--body);
+    margin-top: 0.35rem;
+    transition: color 0.2s;
+  }
+
+  /* jedna linia — inaczej dłuższa lokalizacja podnosi zdjęcie wyżej niż u sąsiadów */
+  p {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-top: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stop__pin {
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--night);
+    border: 2px solid var(--sodium);
+    position: relative;
+    z-index: 1;
+  }
+
+  .stop--last .stop__pin {
+    background: var(--sodium);
+    box-shadow:
+      0 0 0 6px rgb(244 153 47 / 0.18),
+      0 0 30px rgb(244 153 47 / 0.7);
+  }
+
+  .year {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 2;
+    font: 700 0.78rem/1 var(--body);
+    letter-spacing: 0.1em;
+    background: #efe5cf;
+    color: #1b150d;
+    padding: 0.3rem 0.45rem;
+    border-radius: 2px;
+  }
+
+  /* na telefonie droga biegnie pionowo */
+  @media (max-width: 860px) {
+    p {
+      white-space: normal;
+    }
+
+    .route {
+      grid-template-columns: 1fr;
+      padding-left: 52px;
+    }
+
+    .route::before {
+      left: 0;
+      right: auto;
+      top: 0;
+      bottom: 0;
+      width: 32px;
+      height: auto;
+      translate: none;
+      background:
+        repeating-linear-gradient(180deg, rgb(244 153 47 / 0.55) 0 22px, transparent 22px 44px) center / 3px 100% no-repeat,
+        var(--asphalt);
+    }
+
+    .stop {
+      display: block;
+      padding-block: 0.9rem;
+    }
+
+    .stop .stop__card,
+    .stop:nth-of-type(odd) .stop__card,
+    .stop:nth-of-type(even) .stop__card {
+      padding: 0;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 0 1rem;
+      align-items: center;
+    }
+
+    .stop__card img {
+      grid-row: span 3;
+    }
+
+    .stop__date {
+      margin-top: 0;
+    }
+
+    .stop:nth-of-type(odd) .stop__card::after,
+    .stop:nth-of-type(even) .stop__card::before {
+      display: none;
+    }
+
+    .stop__pin {
+      position: absolute;
+      left: -43px;
+      top: 50%;
+      translate: 0 -50%;
+    }
+
+    .year {
+      position: relative;
+      display: block;
+      width: 32px;
+      left: auto !important;
+      top: auto;
+      translate: -52px 0 !important;
+      text-align: center;
+      padding-inline: 0;
+      font-size: 0.66rem;
+      letter-spacing: 0.02em;
+      margin-block: 0.6rem;
+    }
+  }
+</style>
