@@ -1,0 +1,98 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Nie znaleziono strony" noindex>
+  <div class="not_found wrapper">
+    <p class="not_found__code" aria-hidden="true">4<span>0</span>4</p>
+    <h1 class="big-title">Zjechaliśmy <em>z trasy</em></h1>
+    <p class="not_found__desc">
+      Dziadek Józek przysięga, że ta strona jeszcze przed chwilą tu była.
+      Ale wiesz, jak to jest z jego opowieściami…
+    </p>
+    <div class="not_found__road" aria-hidden="true"></div>
+    <div class="not_found__btns">
+      <a class="btn" href="/">Wracamy na główną</a>
+      <a class="btn2" href="/gry">Zobacz nasze gry</a>
+    </div>
+    <p class="not_found__hint">Psst… spróbuj wpisać na klawiaturze <kbd>maluch</kbd>.</p>
+  </div>
+</Layout>
+
+<style>
+  .not_found {
+    text-align: center;
+    padding-block: 4rem;
+  }
+
+  .not_found__code {
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 30vw, 15rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--clr-white);
+  }
+
+  .not_found__code span {
+    color: var(--clr-accent);
+    font-style: italic;
+  }
+
+  .not_found h1 {
+    margin-top: 1rem;
+  }
+
+  .not_found__desc {
+    margin: 1.25rem auto 0;
+    max-width: 32rem;
+  }
+
+  .not_found__road {
+    margin: 2.5rem auto 0;
+    max-width: 32rem;
+    height: 6px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, var(--clr-text-300) 0 2rem, transparent 2rem 3.5rem);
+    animation: road 0.6s linear 8;
+  }
+
+  .not_found__btns {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .not_found__hint {
+    margin-top: 3rem;
+    font-size: 0.875rem;
+    color: var(--clr-text-300);
+  }
+
+  .not_found__hint kbd {
+    font-family: inherit;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--clr-text-300);
+    border-radius: 0.25rem;
+  }
+
+  /* no physical keyboard, no way to type the code */
+  @media (hover: none) {
+    .not_found__hint {
+      display: none;
+    }
+  }
+
+  @keyframes road {
+    to {
+      background-position: -3.5rem 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .not_found__road {
+      animation: none;
+    }
+  }
+</style>

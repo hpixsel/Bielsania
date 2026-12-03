@@ -1,0 +1,233 @@
+---
+import { getCollection } from "astro:content";
+
+// shortcut: "past" is decided at build time, so a deploy is needed for a news item to flip to "zakończone"
+const now = Date.now();
+
+const news = (await getCollection("news")).sort((x: any, y: any) => y.data.added - x.data.added);
+const targi = (await getCollection("targi")).sort((x: any, y: any) => y.data.date - x.data.date);
+
+const day = (t: number) => {
+  const d = new Date(t);
+  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+};
+const month = (t: number) => {
+  const d = new Date(t);
+  return `${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+};
+---
+
+<section class="trasa" aria-labelledby="trasa-title">
+  <div class="wrapper">
+    <div class="trasa__head">
+      <h2 class="big-title" id="trasa-title">Gdzie nas <em>spotkacie</em></h2>
+      <a class="trasa__all" href="/targi">Cała historia targów <span aria-hidden="true">→</span></a>
+    </div>
+
+    {
+      news.map((item) => {
+        const past = item.data.added < now;
+        return (
+          <article class="news">
+            <img loading="lazy" decoding="async" src={"/news" + item.data.img} alt="" />
+            <div class="news__text">
+              <p class="news__meta">
+                <span class={"plate" + (past ? " plate--muted" : "")}>{day(item.data.added)}</span>
+                <span>{past ? "Wydarzenie zakończone" : "Najbliższy przystanek"}</span>
+              </p>
+              <h3>
+                {item.data.link ? (
+                  <a href={item.data.link} target="_blank" rel="noopener">{item.data.title}</a>
+                ) : (
+                  item.data.title
+                )}
+              </h3>
+              <p>{item.body}</p>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <ol class="trasa__list" tabindex="0" aria-label="Targi, na których byliśmy – przewiń w bok">
+    {
+      targi.map((t) => (
+        <li class="stop">
+          <img
+            loading="lazy"
+            decoding="async"
+            src={"/targi/" + (t.data.img ?? t.data.imgs?.[0] ?? "")}
+            alt=""
+          />
+          <div class="stop__text">
+            <span class="plate">{month(t.data.date)}</span>
+            <a class="stop__name" href={"/targi/" + t.slug}>{t.data.name}</a>
+            <span class="stop__place">{t.data.location}</span>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .trasa {
+    margin-top: clamp(6rem, 12vw, 10rem);
+  }
+
+  .trasa__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .trasa__all,
+  .trasa__all:visited {
+    color: var(--clr-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.35em;
+  }
+
+  .news {
+    position: relative;
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 1.25rem;
+    padding: 1rem;
+    background-color: var(--clr-primary-100);
+    border: 1px solid var(--clr-primary-300);
+    border-left: 6px solid var(--clr-secondary);
+  }
+
+  .news img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .news__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--clr-text-300);
+  }
+
+  .news h3 {
+    margin-top: 0.75rem;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    text-transform: uppercase;
+  }
+
+  .news h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* whole card opens the event */
+  .news h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .news:hover h3 a {
+    color: var(--clr-accent);
+  }
+
+  .news__text > p:last-child {
+    margin-top: 0.75rem;
+  }
+
+  /* horizontal row of stops, edge to edge */
+  .trasa__list {
+    margin-top: 2.5rem;
+    list-style: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 20rem);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-inline: max(1.5rem, calc((100vw - 60rem) / 2));
+    padding-bottom: 1rem;
+    scroll-padding-inline: max(1.5rem, calc((100vw - 60rem) / 2));
+    scrollbar-width: thin;
+    scrollbar-color: var(--clr-secondary) transparent;
+  }
+
+  .stop {
+    position: relative;
+    scroll-snap-align: start;
+    background-color: var(--clr-primary-100);
+    border: 1px solid var(--clr-primary-300);
+    transition: transform 200ms ease-out, border-color 200ms ease-out;
+  }
+
+  .stop:hover {
+    transform: translateY(-0.35rem);
+    border-color: var(--clr-accent);
+  }
+
+  .stop img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    filter: grayscale(0.6) contrast(1.05);
+    transition: filter 200ms ease-out;
+  }
+
+  .stop:hover img {
+    filter: none;
+  }
+
+  .stop__text {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .stop__name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--clr-white);
+    text-decoration: none;
+  }
+
+  .stop__name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .stop__place {
+    font-size: 0.875rem;
+    color: var(--clr-text-300);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stop,
+    .stop img {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .news {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 2.5rem;
+      padding: 1.25rem;
+    }
+  }
+</style>

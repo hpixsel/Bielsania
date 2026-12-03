@@ -1,22 +1,16 @@
 ---
 import Layout from "./Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
 
-const { frontmatter } = Astro.props;
+const { frontmatter, prev, next } = Astro.props;
 
 function formatDate(timestamp: number): string {
   const date = new Date(timestamp);
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const yyyy = date.getFullYear();
-
-  return `${mm}.${yyyy}`;
+  return `${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
 }
 
 const galleryImgs: string[] =
-  frontmatter.imgs && frontmatter.imgs.length > 0
-    ? frontmatter.imgs
-    : frontmatter.img
-      ? [frontmatter.img]
-      : [];
+  frontmatter.imgs && frontmatter.imgs.length > 0 ? frontmatter.imgs : frontmatter.img ? [frontmatter.img] : [];
 
 const coverImage = galleryImgs[0] ? "/targi/" + galleryImgs[0] : undefined;
 
@@ -29,10 +23,9 @@ const eventSchema = {
     "@type": "Place",
     name: frontmatter.location,
   },
-  ...(coverImage
-    ? { image: new URL(coverImage, Astro.site).toString() }
-    : {}),
-  organizer: {
+  ...(coverImage ? { image: new URL(coverImage, Astro.site).toString() } : {}),
+  // the studio exhibits at these events, it does not organize them
+  performer: {
     "@type": "Organization",
     name: "Bielsania Entertainment",
   },
@@ -45,143 +38,169 @@ const eventSchema = {
   image={coverImage}
 >
   <script type="application/ld+json" set:html={JSON.stringify(eventSchema)} />
-  <div class="targi_layout wrapper">
-    <div class="targi_layout__top">
-      <p class="targi_layout__date">{formatDate(frontmatter.date)}</p>
-      <h1>{frontmatter.name}</h1>
-      <p class="targi_layout__location">{frontmatter.location}</p>
+
+  <PageHeader title={frontmatter.name} lead={`${formatDate(frontmatter.date)} · ${frontmatter.location}`} img={coverImage} compact>
+    <div class="event__btns">
+      <a class="btn2" href="/targi">← Wszystkie targi</a>
       {
-        frontmatter?.link ? (
-          <a class="btn2" href={frontmatter.link} target="_blank">
-            Odwiedź stronę targów
+        frontmatter.link && (
+          <a class="btn" href={frontmatter.link} target="_blank" rel="noopener">
+            Strona targów ↗
           </a>
-        ) : (
-          ""
         )
       }
     </div>
+  </PageHeader>
 
-    {
-      galleryImgs.length > 0 && (
-        <div class="targi_layout__imgs">
-          <div class="targi_layout__imgs__slides">
-            {galleryImgs.map((img: string, id: number) => (
-              <img id={"slide-" + id} src={"/targi/" + img} alt="" />
-            ))}
-          </div>
-          {galleryImgs.length > 1 && (
-            <div class="targi_layout__imgs__nav">
-              {galleryImgs.map((img: string, id: number) => (
-                <a href={"#slide-" + id}>
-                  <img src={"/targi/" + img} alt={frontmatter.name + " – zdjęcie " + (id + 1)} />
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      )
-    }
-
-    <div class="targi_layout__content">
+  <div class="event wrapper">
+    <div class="event__text">
       <slot />
     </div>
+
+    {
+      galleryImgs.length > 1 && (
+        <ul class="event__album" aria-label="Zdjęcia z targów">
+          {galleryImgs.slice(1).map((img: string, id: number) => (
+            <li>
+              <a
+                class="print"
+                style={`--tilt: ${[-3, 2, -1.5, 3, -2][id % 5]}deg`}
+                href={"/targi/" + img}
+                target="_blank"
+                rel="noopener"
+              >
+                <img
+                  data-zoom="event"
+                  loading="lazy"
+                  decoding="async"
+                  src={"/targi/" + img}
+                  alt={frontmatter.name + " – zdjęcie " + (id + 2)}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </div>
+
+  {
+    (prev || next) && (
+      <nav class="event__route wrapper" aria-label="Inne targi">
+        {prev ? (
+          <a class="event__stop" href={"/targi/" + prev.slug}>
+            <span class="event__dir">← Poprzedni przystanek</span>
+            <span class="plate">{formatDate(prev.date)}</span>
+            <span class="event__name">{prev.name}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a class="event__stop event__stop--next" href={"/targi/" + next.slug}>
+            <span class="event__dir">Następny przystanek →</span>
+            <span class="plate">{formatDate(next.date)}</span>
+            <span class="event__name">{next.name}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
 </Layout>
 
 <style>
-  .targi_layout {
-    margin-top: 1.5rem;
-  }
-
-  .targi_layout__date {
-    color: var(--clr-accent);
-    font-size: 0.875rem;
-  }
-
-  .targi_layout__top h1 {
-    margin-top: 0.5rem;
-    font-size: 1.75rem;
-  }
-
-  .targi_layout__location {
-    margin-top: 0.25rem;
-    color: var(--clr-text-300);
-  }
-
-  .targi_layout__top .btn2 {
-    margin-top: 1rem;
-  }
-
-  .targi_layout__imgs {
-    margin-top: 1.5rem;
-    width: 100%;
-    overflow: hidden;
-  }
-
-  .targi_layout__imgs__slides {
+  .event__btns {
+    margin-top: 2rem;
     display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .targi_layout__imgs__slides img {
-    min-width: 100%;
-    max-width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
-    background-color: var(--clr-primary-300);
-    border-radius: 0.25rem;
-    overflow: hidden;
-    scroll-snap-align: start;
-    scroll-margin-top: 15rem;
-  }
-
-  .targi_layout__imgs__slides > * + * {
-    margin-left: 1rem;
-  }
-
-  .targi_layout__imgs__nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    flex-wrap: wrap;
     gap: 1rem;
-    margin-top: 1rem;
   }
 
-  .targi_layout__imgs__nav > * {
-    width: 100%;
-    overflow: hidden;
-    border-radius: 0.25rem;
+  .event {
+    margin-top: 3rem;
+    display: grid;
+    gap: 4rem;
   }
 
-  .targi_layout__imgs__nav img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: contain;
-    background-color: var(--clr-primary-300);
+  .event__text {
+    max-width: 44rem;
+    font-size: 1.1rem;
   }
 
-  .targi_layout__content {
-    margin-top: 1.5rem;
+  .event__text :global(p) {
+    margin-top: 1.25rem;
   }
 
-  .targi_layout__content :global(p) {
-    margin-top: 1rem;
+  .event__text :global(p:first-of-type) {
+    margin-top: 0;
+    font-size: 1.25rem;
+    color: var(--clr-white);
   }
 
-  @media (min-width: 60rem) {
-    .targi_layout__top h1 {
-      font-size: 2.5rem;
+  .event__album {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem 1.75rem;
+  }
+
+  .event__album img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .event__route {
+    margin-top: clamp(4rem, 8vw, 6rem);
+    display: grid;
+    gap: 1rem;
+  }
+
+  .event__stop {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    border: 2px solid var(--clr-primary-300);
+    border-radius: 0.4rem;
+    color: var(--clr-white);
+    text-decoration: none;
+    transition:
+      border-color 150ms ease-out,
+      transform 150ms ease-out;
+  }
+
+  .event__stop:hover {
+    border-color: var(--clr-accent);
+    transform: translateY(-2px);
+  }
+
+  .event__dir {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--clr-accent);
+  }
+
+  .event__name {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 48rem) {
+    .event__route {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .targi_layout__imgs {
-      margin-top: 2rem;
+    .event__stop--next {
+      justify-items: end;
+      text-align: right;
     }
+  }
 
-    .targi_layout__imgs__nav {
-      margin-top: 2rem;
-      gap: 2rem;
+  @media (prefers-reduced-motion: reduce) {
+    .event__stop {
+      transition: none;
     }
   }
 </style>

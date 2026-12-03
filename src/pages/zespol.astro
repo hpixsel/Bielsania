@@ -1,47 +1,32 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Person from "../components/Person.astro";
+import PageHeader from "../components/PageHeader.astro";
 import { getCollection } from "astro:content";
-const allTeammates = await getCollection("team");
-const allTeammatesSorted = allTeammates.sort((x: any, y: any) => {
-  return x.data.name.localeCompare(y.data.name);
-});
+
+const team = (await getCollection("team")).sort((x: any, y: any) => x.data.name.localeCompare(y.data.name));
 ---
 
 <Layout
   title="Zespół"
   description="Poznaj zespół Bielsania Entertainment – twórców gry Turbo Liar: Rust & Fast z Bielska-Białej."
 >
-  <div class="team wrapper">
-    <h1 class="team__heading">Nasz <span>zespół</span></h1>
-    {
-      allTeammatesSorted.map((person: any) => {
-        return <Person body={person.body} data={person.data} />;
-      })
-    }
-  </div>
+  <PageHeader
+    title="Nasz"
+    accent="zespół"
+    lead="Wszystko zaczęło się w technikum z wizji gry, która pokaże polskie realia w cyfrowym świecie. Oto ludzie, którzy ją robią."
+    img="/events/BITAD_ROMET.jpg"
+  />
+  <ol class="team wrapper">
+    {team.map((p, i) => <Person body={p.body} data={p.data} index={i} />)}
+  </ol>
 </Layout>
 
 <style>
   .team {
+    margin-top: 3rem;
+    list-style: none;
     display: grid;
-    gap: 4rem;
-    margin-top: 1rem;
-  }
-
-  .team__heading {
-    font-size: 1.5rem;
-    text-align: center;
-  }
-
-  .team__heading span {
-    color: var(--clr-accent);
-  }
-
-  @media (min-width: 60rem) {
-    .team__heading {
-      font-size: 4rem;
-      margin-top: 4rem;
-    }
+    gap: clamp(4rem, 8vw, 6rem);
   }
 </style>

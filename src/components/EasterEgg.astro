@@ -1,0 +1,105 @@
+<div class="maluch" aria-hidden="true">
+  <svg viewBox="0 0 120 60" width="120" height="60">
+    <path d="M10 40 L14 24 Q16 18 24 18 L38 18 L48 6 Q50 4 54 4 L84 4 Q90 4 92 10 L98 24 L108 26 Q114 28 114 34 L114 42 L10 42 Z" fill="#e57567" />
+    <path d="M52 9 L84 9 Q87 9 88 12 L92 23 L44 23 Z" fill="#c1b6c1" />
+    <rect x="66" y="9" width="3" height="14" fill="#e57567" />
+    <rect x="104" y="30" width="8" height="5" rx="1" fill="#ffe08a" />
+    <circle cx="32" cy="44" r="9" fill="#0f0c0f" /><circle cx="32" cy="44" r="4" fill="#8b888b" />
+    <circle cx="92" cy="44" r="9" fill="#0f0c0f" /><circle cx="92" cy="44" r="4" fill="#8b888b" />
+  </svg>
+</div>
+
+<script>
+  // Type "maluch" or the Konami code anywhere to send a car across the screen.
+  const secrets = [
+    ["m", "a", "l", "u", "c", "h"],
+    ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"],
+  ];
+  const car = document.querySelector<HTMLElement>(".maluch");
+  let typed: string[] = [];
+  let lastKey = 0;
+
+  const honk = () => {
+    try {
+      const ctx = new AudioContext();
+      [0, 0.25].forEach((t) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = 415;
+        gain.gain.value = 0.05;
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + t);
+        osc.stop(ctx.currentTime + t + 0.18);
+      });
+      setTimeout(() => ctx.close(), 800);
+    } catch {
+      // no audio support, the car still drives
+    }
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("input, textarea, [contenteditable]")) {
+      typed = [];
+      return;
+    }
+    // a slow or scattered sequence (e.g. dictation) must not trigger it
+    if (e.timeStamp - lastKey > 1500) typed = [];
+    lastKey = e.timeStamp;
+    typed = [...typed, (e.key ?? "").toLowerCase()].slice(-10);
+    const hit = secrets.some((code) => typed.slice(-code.length).join() === code.join());
+    if (!hit || !car || car.classList.contains("maluch--go")) return;
+    typed = [];
+    honk();
+    car.classList.add("maluch--go");
+    car.addEventListener("animationend", () => car.classList.remove("maluch--go"), { once: true });
+  });
+</script>
+
+<style>
+  .maluch {
+    position: fixed;
+    bottom: 1rem;
+    left: 0;
+    z-index: 1000;
+    pointer-events: none;
+    transform: translateX(-130px);
+  }
+
+  .maluch--go {
+    animation: maluch-drive 3.2s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  }
+
+  .maluch--go svg {
+    animation: maluch-bump 0.25s ease-in-out infinite alternate;
+  }
+
+  @keyframes maluch-drive {
+    to {
+      transform: translateX(calc(100vw + 10px));
+    }
+  }
+
+  @keyframes maluch-bump {
+    to {
+      transform: translateY(-2px) rotate(-1deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .maluch--go {
+      animation: maluch-fade 2.5s forwards;
+      transform: translateX(calc(50vw - 60px));
+    }
+
+    .maluch--go svg {
+      animation: none;
+    }
+
+    @keyframes maluch-fade {
+      0%, 100% { opacity: 0; }
+      15%, 85% { opacity: 1; }
+    }
+  }
+</style>

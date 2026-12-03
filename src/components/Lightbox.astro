@@ -1,0 +1,344 @@
+<!-- Opens any <img data-zoom="group"> full screen; images sharing a group name can be browsed. -->
+<dialog class="lb" aria-label="Podgląd zdjęcia">
+  <div class="lb__stage">
+    <img class="lb__img" alt="" draggable="false" />
+  </div>
+
+  <button class="lb__nav lb__nav--prev" type="button" data-act="prev" aria-label="Poprzednie zdjęcie">‹</button>
+  <button class="lb__nav lb__nav--next" type="button" data-act="next" aria-label="Następne zdjęcie">›</button>
+
+  <div class="lb__bar">
+    <p class="lb__caption"><span class="plate lb__count"></span> <span class="lb__alt"></span></p>
+    <div class="lb__tools">
+      <button class="lb__btn" type="button" data-act="out" aria-label="Oddal">−</button>
+      <button class="lb__btn lb__btn--wide" type="button" data-act="reset" aria-label="Dopasuj do ekranu">1:1</button>
+      <button class="lb__btn" type="button" data-act="in" aria-label="Przybliż">+</button>
+      <button class="lb__btn lb__btn--close" type="button" data-act="close" aria-label="Zamknij">✕</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>(".lb");
+  const stage = dlg?.querySelector<HTMLElement>(".lb__stage");
+  const img = dlg?.querySelector<HTMLImageElement>(".lb__img");
+  const count = dlg?.querySelector<HTMLElement>(".lb__count");
+  const alt = dlg?.querySelector<HTMLElement>(".lb__alt");
+
+  if (dlg && stage && img && count && alt) {
+    const MIN = 1;
+    const MAX = 5;
+    let group: HTMLImageElement[] = [];
+    let index = 0;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let opener: HTMLElement | null = null;
+
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchDist = 0;
+    let pinchScale = 1;
+    let last: { x: number; y: number } | null = null;
+    let swipeStartX: number | null = null;
+
+    const apply = () => {
+      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      stage.classList.toggle("is-zoomed", scale > 1);
+    };
+
+    // zoom so the point (px, py), measured from the stage centre, stays under the cursor
+    const zoomAt = (target: number, px = 0, py = 0) => {
+      const next = Math.min(MAX, Math.max(MIN, target));
+      const ratio = next / scale;
+      tx = px - (px - tx) * ratio;
+      ty = py - (py - ty) * ratio;
+      scale = next;
+      if (scale === 1) tx = ty = 0;
+      apply();
+    };
+
+    const stagePoint = (x: number, y: number): [number, number] => {
+      const r = stage.getBoundingClientRect();
+      return [x - r.left - r.width / 2, y - r.top - r.height / 2];
+    };
+
+    const show = (i: number) => {
+      index = (i + group.length) % group.length;
+      const source = group[index];
+      img.src = source.currentSrc || source.src;
+      img.alt = source.alt;
+      alt.textContent = source.alt;
+      count.textContent = `${index + 1} / ${group.length}`;
+      count.hidden = group.length < 2;
+      dlg.classList.toggle("lb--single", group.length < 2);
+      scale = 1;
+      tx = ty = 0;
+      apply();
+    };
+
+    const open = (el: HTMLImageElement) => {
+      const name = el.dataset.zoom ?? "";
+      group = [...document.querySelectorAll<HTMLImageElement>("img[data-zoom]")].filter(
+        (g) => g.dataset.zoom === name,
+      );
+      opener = el.closest("a") ?? el;
+      show(group.indexOf(el));
+      dlg.showModal();
+      document.documentElement.style.overflow = "hidden";
+    };
+
+    dlg.addEventListener("close", () => {
+      document.documentElement.style.overflow = "";
+      opener?.focus();
+    });
+
+    // wire up every zoomable image; inside a link the link keeps working without JS
+    document.querySelectorAll<HTMLImageElement>("img[data-zoom]").forEach((el) => {
+      const link = el.closest("a");
+      const trigger: HTMLElement = link ?? el;
+      if (!link) {
+        el.tabIndex = 0;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", `Powiększ zdjęcie: ${el.alt}`);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open(el);
+          }
+        });
+      }
+      trigger.classList.add("zoomable");
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        open(el);
+      });
+    });
+
+    dlg.addEventListener("click", (e) => {
+      const act = (e.target as HTMLElement).closest<HTMLElement>("[data-act]")?.dataset.act;
+      if (act === "close") dlg.close();
+      if (act === "prev") show(index - 1);
+      if (act === "next") show(index + 1);
+      if (act === "in") zoomAt(scale * 1.5);
+      if (act === "out") zoomAt(scale / 1.5);
+      if (act === "reset") zoomAt(1);
+    });
+
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" && group.length > 1) show(index - 1);
+      else if (e.key === "ArrowRight" && group.length > 1) show(index + 1);
+      else if (e.key === "+" || e.key === "=") zoomAt(scale * 1.5);
+      else if (e.key === "-") zoomAt(scale / 1.5);
+      else if (e.key === "0") zoomAt(1);
+      else return;
+      e.preventDefault();
+    });
+
+    stage.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        zoomAt(scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2), ...stagePoint(e.clientX, e.clientY));
+      },
+      { passive: false },
+    );
+
+    stage.addEventListener("dblclick", (e) => {
+      zoomAt(scale > 1 ? 1 : 2.5, ...stagePoint(e.clientX, e.clientY));
+    });
+
+    // one finger / mouse: pan when zoomed, swipe when not; two fingers: pinch
+    stage.addEventListener("pointerdown", (e) => {
+      stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+        pinchScale = scale;
+        swipeStartX = null;
+      } else {
+        last = { x: e.clientX, y: e.clientY };
+        swipeStartX = e.clientX;
+      }
+    });
+
+    stage.addEventListener("pointermove", (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        zoomAt((pinchScale * dist) / pinchDist, ...stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2));
+      } else if (scale > 1 && last) {
+        tx += e.clientX - last.x;
+        ty += e.clientY - last.y;
+        last = { x: e.clientX, y: e.clientY };
+        apply();
+      }
+    });
+
+    const release = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        const [p] = [...pointers.values()];
+        last = { ...p };
+        return;
+      }
+      if (pointers.size === 0) {
+        if (scale === 1 && swipeStartX !== null && group.length > 1) {
+          const dx = e.clientX - swipeStartX;
+          if (Math.abs(dx) > 60) show(index + (dx < 0 ? 1 : -1));
+        }
+        last = null;
+        swipeStartX = null;
+      }
+    };
+    stage.addEventListener("pointerup", release);
+    stage.addEventListener("pointercancel", release);
+  }
+</script>
+
+<style is:global>
+  .zoomable,
+  img.zoomable {
+    cursor: zoom-in;
+  }
+</style>
+
+<style>
+  .lb {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: rgb(10 8 10 / 0.97);
+    color: var(--clr-text);
+    overflow: hidden;
+  }
+
+  .lb[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .lb::backdrop {
+    background-color: rgb(0 0 0 / 0.7);
+  }
+
+  .lb__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    touch-action: none;
+    cursor: zoom-in;
+  }
+
+  .lb__stage.is-zoomed {
+    cursor: grab;
+  }
+
+  .lb__stage.is-zoomed:active {
+    cursor: grabbing;
+  }
+
+  .lb__img {
+    max-width: min(92vw, 1600px);
+    max-height: calc(100dvh - 7rem);
+    object-fit: contain;
+    user-select: none;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .lb__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--clr-primary-300);
+  }
+
+  .lb__caption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    font-size: 0.9rem;
+    color: var(--clr-text-300);
+  }
+
+  .lb__tools {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .lb__btn,
+  .lb__nav {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 2px solid var(--clr-text);
+    border-radius: 0.4rem;
+    background-color: var(--clr-plate);
+    color: var(--clr-white);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--clr-secondary);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out;
+  }
+
+  .lb__btn:hover,
+  .lb__nav:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--clr-secondary);
+  }
+
+  .lb__btn--wide {
+    font-size: 1.1rem;
+  }
+
+  .lb__btn--close {
+    background-color: color-mix(in srgb, var(--clr-secondary) 85%, black);
+    box-shadow: 3px 3px 0 var(--clr-paper);
+  }
+
+  .lb__nav {
+    position: absolute;
+    top: calc(50% - 3rem);
+    width: 3.25rem;
+    height: 3.25rem;
+    font-size: 2.25rem;
+  }
+
+  .lb__nav--prev {
+    left: 1rem;
+  }
+
+  .lb__nav--next {
+    right: 1rem;
+  }
+
+  .lb--single .lb__nav {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lb__btn,
+    .lb__nav {
+      transition: none;
+    }
+  }
+</style>

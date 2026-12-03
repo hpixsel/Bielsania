@@ -1,71 +1,163 @@
-<div class="about wrapper">
-  <div class="about__text">
-    <h2>Kim jesteśmy?</h2>
-    <p>
-      Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI wieku. Dzięki tak skomplikowanej
-      cyfrowej konstrukcji jesteśmy w stanie przekazać Wam to, na czym nam zależy - klimat. 
-      Jesteśmy młodą grupą pasjonatów informatyki, którzy postanowili wykorzystać najnowsze narzędzia technologiczne 
-      w swój sposób - użyć tych narzędzi właściwie. Tym jest Bielsania Entertainment.
-    </p>
-    <p>
-      Wszystko zaczęło się w technikum z wizji gry, która pokaże polskie realia w cyfrowym świecie.
-      Długa praca i nauka po czasie zaczęła przynosić efekty a my dostaliśmy szansę żeby pokazać
-      wam coś, co wierzymy że pobudzi wyobraźnie i skłoni do refleksji.
-    </p>
-    <a class="about__btn btn2" href="/zespol">Poznaj zespół</a>
+---
+import { getCollection } from "astro:content";
+
+const team = (await getCollection("team")).sort((x: any, y: any) => x.data.name.localeCompare(y.data.name));
+---
+
+<section class="crew wrapper" aria-labelledby="crew-title">
+  <div class="crew__intro">
+    <h2 class="big-title" id="crew-title">Kim <em>jesteśmy?</em></h2>
+    <div>
+      <p>
+        Jesteśmy młodą grupą pasjonatów informatyki z Bielska-Białej. Wszystko zaczęło się w technikum
+        z wizji gry, która pokaże polskie realia w cyfrowym świecie. Długa praca i nauka po czasie
+        zaczęła przynosić efekty, a my dostaliśmy szansę, żeby pokazać Wam coś, co wierzymy, że pobudzi
+        wyobraźnię i skłoni do refleksji.
+      </p>
+      <blockquote class="crew__quote">
+        <p>„Stanowisko z białą klawiaturą – polskie GTA”</p>
+        <footer>Poczta pantoflowa na <a href="/targi/bitad-2025">BITAD 2025</a></footer>
+      </blockquote>
+    </div>
   </div>
-  <div class="about__svg">
-    <img src="/svgs/about.svg" alt="About SVG" />
-  </div>
-</div>
+
+  <ul class="crew__list">
+    {
+      team.map((p, i) => (
+        <li class="member" style={`--tilt: ${i % 2 ? 1.5 : -1.5}deg`}>
+          <img loading="lazy" decoding="async" src={"/zespol/" + p.data.img} alt={p.data.name} />
+          <div class="member__text">
+            <span class="member__nick">@{p.data.nickname.trim()}</span>
+            <strong class="member__name">{p.data.name}</strong>
+            <span class="member__role">{p.data.role.join(" • ")}</span>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <a class="btn2 crew__btn" href="/zespol">Poznaj zespół</a>
+</section>
 
 <style>
-  .about {
-    background-color: var(--clr-primary-300);
-    border-radius: 2rem;
-    padding: 1.5rem;
-    text-wrap: pretty;
-    margin-top: 4rem;
+  .crew {
+    margin-top: clamp(6rem, 12vw, 10rem);
   }
 
-  .about__text h2 {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
+  .crew__intro {
+    display: grid;
+    gap: 1.5rem;
   }
 
-  .about__text h2::before {
-    content: "";
-    display: block;
-    width: 4px;
-    height: 1.5rem;
-    background-color: var(--clr-secondary);
+  .crew__intro p {
+    max-width: 40rem;
   }
 
-  .about__text p {
-    margin-top: 1rem;
-  }
-
-  .about__btn {
+  .crew__quote {
     margin-top: 1.5rem;
+    padding-left: 1rem;
+    border-left: 4px solid var(--clr-secondary);
   }
 
-  .about__svg {
-    margin-top: 2rem;
+  .crew__quote p {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--clr-white);
+  }
+
+  .crew__quote footer {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--clr-text-300);
+  }
+
+  .crew__quote a {
+    color: inherit;
+  }
+
+  .crew__list {
+    margin-top: 3rem;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  /* team photos as pinned ID-card prints */
+  .member {
+    padding: 0.5rem 0.5rem 0.75rem;
+    background-color: #f3eee4;
+    color: var(--clr-plate);
+    transform: rotate(var(--tilt));
+    box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.45);
+    transition: transform 200ms ease-out;
+  }
+
+  .member:hover {
+    transform: rotate(0deg) scale(1.03);
+  }
+
+  .member img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.1);
+    transition: filter 200ms ease-out;
+  }
+
+  .member:hover img {
+    filter: none;
+  }
+
+  .member__text {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.6rem;
+  }
+
+  .member__nick {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--clr-secondary);
+  }
+
+  .member__name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .member__role {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #4a464a;
+  }
+
+  .crew__btn {
+    margin-top: 2.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .member,
+    .member img {
+      transition: none;
+    }
   }
 
   @media (min-width: 60rem) {
-    .about {
-      display: flex;
-      gap: 1rem;
+    .crew__intro {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 4rem;
+      align-items: start;
     }
 
-    .about__text {
-      width: 60%;
-    }
-
-    .about__svg {
-      width: 40%;
+    .crew__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem;
     }
   }
 </style>

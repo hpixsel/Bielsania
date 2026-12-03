@@ -1,0 +1,389 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import socials from "../components/socials.json";
+
+// every fact on this page comes from the content collections, so it stays in sync with the site
+const game = (await getCollection("games"))
+  .filter((g) => g.data.inDevelopment)
+  .sort((x: any, y: any) => y.data.added - x.data.added)[0];
+const team = (await getCollection("team")).sort((x: any, y: any) => x.data.name.localeCompare(y.data.name));
+const targi = (await getCollection("targi")).sort((x: any, y: any) => y.data.date - x.data.date);
+
+// Polish plural: 1 osoba, 2–4 osoby, 5+ osób (12–14 always the "many" form)
+const plural = (n: number, one: string, few: string, many: string) =>
+  n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
+
+const month = (t: number) => {
+  const d = new Date(t);
+  return `${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+};
+
+const shortText = game?.data.description ?? "";
+const longText = game?.body.trim() ?? "";
+const shots = game ? [...new Set([game.data.hero, ...game.data.imgs].filter(Boolean))] : [];
+---
+
+<Layout
+  title="Press kit"
+  description="Press kit Bielsania Entertainment i gry Turbo Liar: Rust & Fast – fakty, opisy, logo i zrzuty ekranu."
+>
+  <PageHeader
+    title="Press"
+    accent="kit"
+    lead="Fakty, opisy i materiały o studiu i grze w jednym miejscu. Potrzebujesz czegoś więcej? Napisz do nas."
+  >
+    <div class="kit__btns">
+      <a class="btn" href="/kontakt">Kontakt dla prasy</a>
+    </div>
+  </PageHeader>
+
+  <div class="kit wrapper">
+    <section class="kit__facts" aria-labelledby="facts-title">
+      <h2 class="big-title" id="facts-title">W <em>skrócie</em></h2>
+      <dl>
+        <div><dt>Studio</dt><dd>Bielsania Entertainment</dd></div>
+        <div><dt>Siedziba</dt><dd>Bielsko-Biała, Polska</dd></div>
+        {game && <div><dt>Gra</dt><dd>{game.data.title}</dd></div>}
+        {game && <div><dt>Status</dt><dd>{game.data.inDevelopment ? "W produkcji" : "Wydana"}</dd></div>}
+        {
+          game?.data.steam && (
+            <div>
+              <dt>Steam</dt>
+              <dd><a href={game.data.steam} target="_blank" rel="noopener">Strona gry na Steam ↗</a></dd>
+            </div>
+          )
+        }
+        <div><dt>Zespół</dt><dd>{team.length} {plural(team.length, "osoba", "osoby", "osób")}</dd></div>
+        <div><dt>Targi</dt><dd>{targi.length} {plural(targi.length, "wydarzenie", "wydarzenia", "wydarzeń")}, od {targi.at(-1)?.data.name} po {targi[0]?.data.name}</dd></div>
+      </dl>
+    </section>
+
+    {
+      game && (
+        <section aria-labelledby="desc-title">
+          <h2 class="big-title" id="desc-title">O <em>grze</em></h2>
+          <div class="kit__copy">
+            <div class="kit__copy-head">
+              <h3>Krótki opis</h3>
+              <button class="btn2 kit__copy-btn" type="button" data-copy="short">Kopiuj</button>
+            </div>
+            <p id="copy-short">{shortText}</p>
+          </div>
+          <div class="kit__copy">
+            <div class="kit__copy-head">
+              <h3>Pełny opis</h3>
+              <button class="btn2 kit__copy-btn" type="button" data-copy="long">Kopiuj</button>
+            </div>
+            <p id="copy-long">{longText}</p>
+          </div>
+          <p class="kit__status" role="status" aria-live="polite"></p>
+        </section>
+      )
+    }
+
+    <section aria-labelledby="assets-title">
+      <h2 class="big-title" id="assets-title">Do <em>pobrania</em></h2>
+      <ul class="kit__assets">
+        <li>
+          <a class="kit__asset kit__asset--logo" href="/logo.svg" download="bielsania-logo.svg">
+            <span class="kit__logo"><img src="/logo.svg" alt="" /></span>
+            <span class="kit__asset-label">Logo studia <small>SVG</small></span>
+          </a>
+        </li>
+        {
+          shots.map((img, i) => (
+            <li>
+              <a class="kit__asset" href={"/gry" + img} download={`turbo-liar-${i + 1}.jpg`}>
+                <img loading="lazy" decoding="async" src={"/gry" + img} alt="" />
+                <span class="kit__asset-label">Zrzut ekranu {i + 1} <small>JPG</small></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="team-title">
+      <h2 class="big-title" id="team-title">Kto <em>za tym stoi</em></h2>
+      <ul class="kit__team">
+        {
+          team.map((p) => (
+            <li>
+              <strong>{p.data.name}</strong>
+              <span>{p.data.role.join(" • ")}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="kit__more" href="/zespol">Pełne sylwetki zespołu →</a>
+    </section>
+
+    <section aria-labelledby="events-title">
+      <h2 class="big-title" id="events-title">Gdzie <em>pokazywaliśmy grę</em></h2>
+      <ul class="kit__events">
+        {
+          targi.map((t) => (
+            <li>
+              <span class="plate">{month(t.data.date)}</span>
+              <a href={"/targi/" + t.slug}>{t.data.name}</a>
+              <span>{t.data.location}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="links-title">
+      <h2 class="big-title" id="links-title">Gdzie <em>nas szukać</em></h2>
+      <ul class="kit__links">
+        {
+          socials.socials.map((s) => (
+            <li>
+              <a href={s.link} target="_blank" rel="noopener">{s.name} ↗</a>
+            </li>
+          ))
+        }
+        <li><a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">Patronite ↗</a></li>
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  const status = document.querySelector<HTMLElement>(".kit__status");
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = document.getElementById("copy-" + btn.dataset.copy)?.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Skopiowano ✓";
+        if (status) status.textContent = "Opis skopiowany do schowka.";
+      } catch {
+        btn.textContent = "Zaznacz i skopiuj";
+        if (status) status.textContent = "Nie udało się skopiować automatycznie – zaznacz tekst ręcznie.";
+      }
+      setTimeout(() => (btn.textContent = "Kopiuj"), 2500);
+    });
+  });
+</script>
+
+<style>
+  .kit__btns {
+    margin-top: 2rem;
+  }
+
+  .kit {
+    margin-top: 3rem;
+    display: grid;
+    gap: clamp(4.5rem, 9vw, 7rem);
+  }
+
+  .kit dl {
+    margin-top: 2rem;
+    display: grid;
+    border-top: 1px solid var(--clr-primary-300);
+  }
+
+  .kit dl > div {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--clr-primary-300);
+  }
+
+  .kit dt {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--clr-text-300);
+  }
+
+  .kit dd {
+    color: var(--clr-white);
+  }
+
+  .kit dd a {
+    color: inherit;
+    text-decoration-color: var(--clr-accent);
+  }
+
+  .kit__copy {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 2px solid var(--clr-primary-300);
+    border-radius: 0.4rem;
+  }
+
+  .kit__copy-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .kit__copy-head h3 {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .kit__copy-btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 1.05rem;
+  }
+
+  .kit__copy p {
+    margin-top: 1rem;
+    max-width: 65ch;
+  }
+
+  .kit__status {
+    margin-top: 0.75rem;
+    min-height: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--clr-accent);
+  }
+
+  .kit__assets {
+    margin-top: 2rem;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem;
+  }
+
+  .kit__asset {
+    display: block;
+    color: var(--clr-white);
+    text-decoration: none;
+  }
+
+  .kit__asset img,
+  .kit__logo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    border: 2px solid var(--clr-primary-300);
+    transition: border-color 150ms ease-out;
+  }
+
+  .kit__logo {
+    display: grid;
+    place-items: center;
+    background-color: var(--clr-plate);
+  }
+
+  .kit__logo img {
+    width: 60%;
+    aspect-ratio: auto;
+    border: 0;
+  }
+
+  .kit__asset:hover img,
+  .kit__asset:hover .kit__logo {
+    border-color: var(--clr-accent);
+  }
+
+  .kit__asset-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    font-weight: 600;
+  }
+
+  .kit__asset-label::after {
+    content: "↓";
+    color: var(--clr-accent);
+  }
+
+  .kit__asset-label small {
+    margin-left: auto;
+    margin-right: 0.5rem;
+    color: var(--clr-text-300);
+  }
+
+  .kit__team,
+  .kit__events {
+    margin-top: 2rem;
+    list-style: none;
+    display: grid;
+    border-top: 1px solid var(--clr-primary-300);
+  }
+
+  .kit__team li,
+  .kit__events li {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--clr-primary-300);
+  }
+
+  .kit__team strong {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--clr-white);
+  }
+
+  .kit__team span,
+  .kit__events li > span:last-child {
+    color: var(--clr-text-300);
+  }
+
+  .kit__events li {
+    align-items: center;
+    justify-items: start;
+  }
+
+  .kit__events a {
+    color: var(--clr-white);
+    font-weight: 600;
+  }
+
+  .kit__more {
+    display: inline-block;
+    margin-top: 1.25rem;
+    color: var(--clr-text);
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.3em;
+  }
+
+  .kit__links {
+    margin-top: 1.5rem;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .kit__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--clr-white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .kit__links a:hover {
+    color: var(--clr-accent);
+  }
+
+  @media (min-width: 48rem) {
+    .kit dl > div,
+    .kit__team li {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .kit__events li {
+      grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    }
+  }
+</style>

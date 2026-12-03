@@ -3,17 +3,20 @@ import { getCollection } from "astro:content";
 import TargiLayout from "../../layouts/TargiLayout.astro";
 
 export async function getStaticPaths() {
-  const targiEntries = await getCollection("targi");
-  return targiEntries.map((entry) => ({
+  // chronological, so neighbours are the stops before and after on the route
+  const targiEntries = (await getCollection("targi")).sort((a, b) => a.data.date - b.data.date);
+  const stop = (e?: (typeof targiEntries)[number]) =>
+    e && { slug: e.slug, name: e.data.name, date: e.data.date };
+  return targiEntries.map((entry, i) => ({
     params: { slug: entry.slug },
-    props: { entry },
+    props: { entry, prev: stop(targiEntries[i - 1]), next: stop(targiEntries[i + 1]) },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await entry.render();
 ---
 
-<TargiLayout frontmatter={entry.data}>
+<TargiLayout frontmatter={entry.data} prev={prev} next={next}>
   <Content />
 </TargiLayout>

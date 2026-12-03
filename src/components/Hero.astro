@@ -1,235 +1,190 @@
 ---
 import { getCollection } from "astro:content";
 
-const inDevGames = (await getCollection("games"))
+const flagship = (await getCollection("games"))
   .filter((g) => g.data.inDevelopment)
-  .sort((x: any, y: any) => x.data.added - y.data.added)
-  .reverse();
+  .sort((x: any, y: any) => y.data.added - x.data.added)[0];
 
-const flagship = inDevGames[0];
-const flagshipImg = flagship ? "/gry" + flagship.data.imgs[0] : undefined;
-const flagshipLogo = flagship?.data.logo ? "/gry" + flagship.data.logo : undefined;
+const heroImg = flagship ? "/gry" + (flagship.data.hero ?? flagship.data.imgs[0]) : undefined;
+
+// the description doubles as meta text and starts with the title; under the H1 that repeats it
+const titlePrefix = flagship ? flagship.data.title + " – " : "";
+const rawDesc = flagship?.data.description ?? "";
+const heroDesc = titlePrefix && rawDesc.startsWith(titlePrefix)
+  ? rawDesc.charAt(titlePrefix.length).toUpperCase() + rawDesc.slice(titlePrefix.length + 1)
+  : rawDesc;
+
+// "Turbo Liar: Rust & Fast" -> big line + accent line
+const [titleMain, titleSub] = flagship ? flagship.data.title.split(/:\s*/) : ["Bielsania", "Entertainment"];
+
+const ticker = [
+  "Narracyjna gra wyścigowa",
+  "Bielsko-Biała, lata 70. i 80.",
+  "Wspomnienia Józka Środy",
+  "Józek prowadził wszystko, co jeździło",
+  "Dodaj do listy życzeń na Steam",
+];
 ---
 
-<div class="hero">
-  <div class="hero__media">
-    <video
-      class="hero__media__video"
-      src="/hero.webm"
-      poster={flagshipImg}
-      autoplay
-      muted
-      loop
-      playsinline
-    ></video>
-    {flagshipImg && <img class="hero__media__still" src={flagshipImg} alt="" />}
-  </div>
-  <div class="hero__overlay"></div>
+<section class="hero">
+  {heroImg && <img class="hero__bg" src={heroImg} alt="" fetchpriority="high" decoding="async" />}
   <div class="wrapper hero__content">
-    {
-      flagship ? (
-        <>
-          
-          {flagshipLogo ? (
-            <img class="hero__logo" src={flagshipLogo} alt={flagship.data.title} />
-          ) : (
-            <h1 class="hero__title">
-              Turbo Liar: <span>Rust &amp; Fast</span>
-            </h1>
-          )}
-          <p class="hero__desc">{flagship.data.description}</p>
-          <div class="hero__btns">
-            {flagship.data.steam && (
-              <a class="hero__btn btn--steam" href={flagship.data.steam} target="_blank">
-                <img src="/svgs/steam.svg" alt="Steam" />
-                Dodaj do listy życzeń
-              </a>
-            )}
-            <a class="hero__btn btn2" href="#galeria">Zobacz zrzuty ekranu</a>
-          </div>
-        </>
-      ) : (
-        <>
-          <h1 class="hero__title">
-            Wspólnie eksplorujemy <span>światy</span> gier!
-          </h1>
-          <p class="hero__desc">
-            Nasza misja to nie tylko tworzenie gier, ale także budowanie
-            społeczności, gdzie pasjonaci mogą się spotkać i dzielić
-            wspólnymi doświadczeniami
-          </p>
-          <div class="hero__btns">
-            <a class="hero__btn btn" href="/gry">
-              Sprawdź Nasze Gry
-            </a>
-            <a
-              class="hero__btn btn--steam"
-              href="https://store.steampowered.com/curator/45563839"
-              target="_blank"
-            >
-              <img src="/svgs/steam.svg" alt="Steam" />
-              Steam
-            </a>
-          </div>
-        </>
-      )
-    }
+    <h1 class="hero__title">
+      <span class="hero__title-main">{titleMain}{titleSub && ":"}</span>
+      {titleSub && <span class="hero__title-sub">{titleSub}</span>}
+    </h1>
+    <p class="hero__desc">{heroDesc}</p>
+    <div class="hero__btns">
+      {
+        flagship?.data.steam && (
+          <a class="btn--steam" href={flagship.data.steam} target="_blank" rel="noopener">
+            <img src="/svgs/steam.svg" alt="" width="24" height="24" />
+            Dodaj do listy życzeń
+          </a>
+        )
+      }
+      <a class="btn2" href="#gra">Zobacz grę</a>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    {[...ticker, ...ticker].map((item) => <span>{item}</span>)}
   </div>
 </div>
 
 <style>
   .hero {
-    margin-top: -5rem;
     position: relative;
-    min-height: 100svh;
+    isolation: isolate;
+    margin-top: -5rem;
+    min-height: min(100svh, 60rem);
     display: flex;
     align-items: flex-end;
-    text-align: center;
+    padding-block: 7rem 4rem;
     overflow: hidden;
-    padding-block: 8rem 4rem;
   }
 
-  .hero__media {
+  .hero__bg {
     position: absolute;
     inset: 0;
     z-index: -2;
-  }
-
-  .hero__media__video,
-  .hero__media__still {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 50%;
+    object-position: 30% 55%;
+    animation: hero-drift 18s ease-out both;
   }
 
-  .hero__media__still {
-    display: none;
-    position: absolute;
-    inset: 0;
+  @keyframes hero-drift {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
   }
 
-  .hero__overlay {
+  .hero::before {
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    backdrop-filter: blur(6px);
-    background: linear-gradient(
-      0deg,
-      var(--clr-main) 5%,
-      color-mix(in srgb, var(--clr-main) 55%, transparent) 55%,
-      color-mix(in srgb, var(--clr-main) 25%, transparent) 100%
-    );
-  }
-
-  .hero__content {
-    position: relative;
-  }
-
-  .hero__eyebrow {
-    color: var(--clr-accent);
-    font-weight: 600;
-    letter-spacing: 0.15rem;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-  }
-
-  .hero__tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-  }
-
-  .hero__tag {
-    border: 1px solid color-mix(in srgb, var(--clr-accent) 60%, transparent);
-    color: var(--clr-accent);
-    border-radius: 10rem;
-    padding: 0.25rem 0.85rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05rem;
+    background:
+      linear-gradient(0deg, var(--clr-main) 0%, color-mix(in srgb, var(--clr-main) 75%, transparent) 35%, transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--clr-main) 70%, transparent) 0%, transparent 20%);
   }
 
   .hero__title {
-    font-size: clamp(2.25rem, 10vw, 3.25rem);
-    line-height: 1.1;
-    margin-top: 0.75rem;
-    font-weight: 700;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.85;
+    letter-spacing: -0.01em;
   }
 
-  .hero__title span {
+  .hero__title-main {
+    display: block;
+    font-size: clamp(4rem, 17vw, 10.5rem);
+  }
+
+  .hero__title-sub {
+    display: block;
+    font-size: clamp(2.75rem, 11vw, 7rem);
     color: var(--clr-accent);
     font-style: italic;
-  }
-
-  .hero__logo {
-    max-width: min(28rem, 80%);
-    margin: 1rem auto 0;
+    transform: skewX(-6deg);
+    transform-origin: left;
   }
 
   .hero__desc {
-    margin-top: 1.25rem;
-    max-width: 40rem;
-    margin-inline: auto;
+    margin-top: 1.5rem;
+    max-width: 34rem;
     font-size: 1.05rem;
   }
 
   .hero__btns {
     margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
-  .hero__btn {
-    margin-inline: auto;
+  .ticker {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    background-color: var(--clr-secondary);
+    color: var(--clr-plate);
+    transform: rotate(-1.5deg);
+    margin-inline: -1rem;
+    border-block: 3px solid var(--clr-plate);
+  }
+
+  .ticker__track {
+    display: flex;
+    width: max-content;
+    animation: ticker 40s linear infinite;
+  }
+
+  .ticker span {
+    padding: 0.6rem 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ticker span::after {
+    content: "★";
+    margin-left: 3rem;
+    font-size: 0.9em;
+  }
+
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__media__video {
-      display: none;
-    }
-
-    .hero__media__still {
-      display: block;
+    .hero__bg,
+    .ticker__track {
+      animation: none;
     }
   }
 
   @media (min-width: 60rem) {
     .hero {
-      text-align: left;
-      align-items: center;
-      min-height: 100vh;
       padding-block: 8rem 6rem;
     }
 
-    .hero__content {
-      max-width: 42rem;
-    }
-
-    .hero__tags {
-      justify-content: flex-start;
-    }
-
-    .hero__title {
-      font-size: clamp(3rem, 6vw, 5rem);
-    }
-
-    .hero__logo {
-      margin-inline: 0;
-    }
-
-    .hero__desc {
-      margin-inline: 0;
-    }
-
-    .hero__btns {
-      display: flex;
-      gap: 2rem;
-    }
-
-    .hero__btn {
-      margin-inline: 0;
+    .hero::before {
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--clr-main) 85%, transparent) 0%, color-mix(in srgb, var(--clr-main) 35%, transparent) 50%, transparent 75%),
+        linear-gradient(0deg, var(--clr-main) 0%, transparent 35%),
+        linear-gradient(180deg, color-mix(in srgb, var(--clr-main) 70%, transparent) 0%, transparent 20%);
     }
   }
 </style>

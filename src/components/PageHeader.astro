@@ -1,0 +1,78 @@
+---
+interface Props {
+  title: string;
+  accent?: string;
+  lead?: string;
+  img?: string;
+  compact?: boolean;
+}
+
+const { title, accent, lead, img, compact = false } = Astro.props;
+---
+
+<header class:list={["page-head", { "page-head--img": img }]}>
+  {img && <img class="page-head__bg" src={img} alt="" fetchpriority="high" decoding="async" />}
+  <div class="wrapper page-head__content">
+    <h1 class:list={["big-title page-head__title", { "page-head__title--compact": compact }]}>
+      {title}
+      {accent && <em>{accent}</em>}
+    </h1>
+    {lead && <p class="page-head__lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-head {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(2.5rem, 6vw, 5rem) 1rem;
+  }
+
+  .page-head--img {
+    margin-top: -5rem;
+    min-height: min(70svh, 40rem);
+    display: flex;
+    align-items: flex-end;
+    padding-block: 8rem 3rem;
+    overflow: hidden;
+  }
+
+  .page-head__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .page-head--img::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(0deg, var(--clr-main) 0%, color-mix(in srgb, var(--clr-main) 70%, transparent) 45%, color-mix(in srgb, var(--clr-main) 25%, transparent) 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--clr-main) 70%, transparent) 0%, transparent 25%);
+  }
+
+  .page-head__title {
+    font-size: clamp(3.25rem, 12vw, 7.5rem);
+  }
+
+  /* long names (events) */
+  .page-head__title--compact {
+    font-size: clamp(2.5rem, 7vw, 4.75rem);
+  }
+
+  .page-head__title em {
+    display: block;
+  }
+
+  .page-head__lead {
+    margin-top: 1.25rem;
+    max-width: 38rem;
+    font-size: 1.05rem;
+  }
+</style>

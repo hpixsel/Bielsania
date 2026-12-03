@@ -1,6 +1,8 @@
 ---
 import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
+import EasterEgg from "../components/EasterEgg.astro";
+import Lightbox from "../components/Lightbox.astro";
 
 interface Props {
   title?: string;
@@ -12,7 +14,7 @@ interface Props {
 const SITE_NAME = "Bielsania Entertainment";
 const DEFAULT_TITLE = "Bielsania Entertainment – polskie studio gier z Bielska-Białej";
 const DEFAULT_DESCRIPTION = "Bielsania Entertainment to niezależne studio gier z Bielska-Białej. Tworzymy Turbo Liar: Rust & Fast – narracyjną grę wyścigową osadzoną w realiach PRL.";
-const DEFAULT_IMAGE = "/gry/tsp/TLRF2.png";
+const DEFAULT_IMAGE = "/gry/tsp/TLRF2.jpg";
 
 const { title, description, image, noindex = false } = Astro.props;
 
@@ -43,7 +45,14 @@ const organizationSchema = {
     <meta charset="UTF-8" />
     <meta name="description" content={pageDescription} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0c0f" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap"
+    />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
@@ -63,31 +72,31 @@ const organizationSchema = {
     <meta name="twitter:image" content={ogImageURL} />
 
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'AW-17965673438');
+    </script>
   </head>
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-17965673438');
-</script>
-
   <body>
+    <a class="skip-link" href="#main">Przejdź do treści</a>
     <div class="container">
       <Navbar />
-      <div class="main">
+      <main class="main" id="main">
         <slot />
-      </div>
+      </main>
       <Footer />
     </div>
+    <EasterEgg />
+    <Lightbox />
   </body>
 </html>
 
 <style is:global>
-  @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
-
   *,
   *::before,
   *::after {
@@ -109,10 +118,75 @@ const organizationSchema = {
     --clr-text-300: #8b888b;
     --clr-white: #fff;
     --clr-black: #000;
+    --clr-plate: #121012;
+    --clr-paper: #f3eee4;
+
+    /* headings: condensed signage face, like PRL shop signs and enamel plates; one line to swap */
+    --font-display: "Big Shoulders Display", "Poppins", sans-serif;
+
+    --space-section: clamp(4.5rem, 9vw, 8rem);
+    --radius: 0.5rem;
   }
 
   html {
     scroll-behavior: smooth;
+  }
+
+  /* anchors land below the sticky nav */
+  :target {
+    scroll-margin-top: 6rem;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 3000;
+    padding: 0.75rem 1rem;
+    border-radius: 0.4rem;
+    background-color: var(--clr-paper);
+    color: var(--clr-plate);
+    font-weight: 700;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  /* page changes: the old page pulls away, the new one rolls in; the nav stays put */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 200ms ease-in both vt-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 320ms ease-out both vt-in;
+  }
+
+  @keyframes vt-out {
+    to {
+      opacity: 0;
+      transform: translateX(-2%);
+    }
+  }
+
+  @keyframes vt-in {
+    from {
+      opacity: 0;
+      transform: translateX(3%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 
   body {
@@ -127,6 +201,9 @@ const organizationSchema = {
   h4,
   h5,
   h6 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.01em;
     color: var(--clr-white);
     line-height: 1;
   }
@@ -154,74 +231,197 @@ const organizationSchema = {
 
   .main {
     flex-grow: 1;
+    /* tilted bands (ticker, support) may poke past the edges; never scroll sideways */
+    overflow-x: clip;
   }
 
-  .btn {
-    display: block;
-    padding: 1rem 2rem;
-    background-color: var(--clr-secondary);
-    color: var(--clr-text);
-    text-decoration: none;
-    font-weight: 500;
-    border-radius: 10rem;
-    width: fit-content;
-    cursor: pointer;
-    transition:
-      background-color 125ms ease-out,
-      transform 125ms ease-in;
-  }
-
-  .btn2{
-    display: block;
-    padding: 1rem 2rem;
-    border: 2px solid var(--clr-text);
-    color: var(--clr-text);
-    text-decoration: none;
-    font-weight: 500;
-    border-radius: 10rem;
-    width: fit-content;
-    cursor: pointer;
-    transition:
-      background-color 125ms ease-out,
-      transform 125ms ease-in;
-  }
-
-  .btn--steam {
+  /* section heading: the red bar already used across the site */
+  .section-title {
     display: flex;
+    gap: 0.75rem;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 2rem;
-    border: 2px solid rgb(23, 29, 37);
-    background-color: rgb(26, 53, 94);
-    background: linear-gradient(
-      150deg,
-      rgba(13, 27, 50, 1) 0%,
-      rgb(20, 43, 78) 50%,
-      rgba(19, 122, 173, 1) 100%
-      );
-    color: var(--clr-text);
-    text-decoration: none;
-    font-weight: 500;
-    border-radius: 10rem;
-    width: fit-content;
-    cursor: pointer;
-    transition:
-      background-color 125ms ease-out,
-      transform 125ms ease-in;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    line-height: 1.15;
   }
 
-  .btn:hover {
-    background-color: color-mix(in srgb, var(--clr-secondary) 75%, transparent);
-    transform: scale(1.1);
+  .section-title::before {
+    content: "";
+    flex: none;
+    width: 4px;
+    height: 1.1em;
+    background-color: var(--clr-secondary);
+  }
+
+  /* big condensed section titles */
+  .big-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.75rem, 8vw, 5.5rem);
+    line-height: 0.9;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--clr-white);
+  }
+
+  .big-title em {
+    font-style: normal;
+    color: var(--clr-accent);
+  }
+
+  /* a photo printed on paper: used for screenshots, team and event photos */
+  .print {
+    display: block;
+    padding: 0.5rem 0.5rem 1.75rem;
+    background-color: var(--clr-paper);
+    color: var(--clr-plate);
+    box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.5);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 200ms ease-out;
+  }
+
+  .print img {
+    width: 100%;
+    object-fit: cover;
+  }
+
+  a.print:hover,
+  .print--lift:hover {
+    transform: rotate(0deg) translateY(-0.35rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .print {
+      transition: none;
+    }
+  }
+
+  /* film grain over the whole page, like an old photo */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* signature: a PRL number plate (white on black, framed) for dates and labels */
+  .plate {
+    display: inline-block;
+    padding: 0.2rem 0.55rem 0.15rem;
+    border: 2px solid var(--clr-text);
+    border-radius: 0.3rem;
+    background-color: var(--clr-plate);
+    color: var(--clr-white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    /* unslop-anything-ignore tracked-caps-label */
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .plate--muted {
+    border-color: var(--clr-text-300);
+    color: var(--clr-text-300);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--clr-accent);
+    outline-offset: 3px;
+  }
+
+  /* buttons: chunky rally decals with a hard shadow that they "press into" */
+  .btn,
+  .btn2,
+  .btn--steam {
+    --btn-shadow: var(--clr-paper);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: fit-content;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--btn-shadow);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      background-color 120ms ease-out;
+  }
+
+  .btn img,
+  .btn2 img,
+  .btn--steam img {
+    width: 1.4rem;
+    height: auto;
+  }
+
+  .btn:hover,
+  .btn2:hover,
+  .btn--steam:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--btn-shadow);
+  }
+
+  .btn:active,
+  .btn2:active,
+  .btn--steam:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--btn-shadow);
+  }
+
+  /* primary: brand red (darkened for AA contrast) on a cream shadow */
+  .btn {
+    background-color: color-mix(in srgb, var(--clr-secondary) 85%, black);
+    color: var(--clr-white);
+  }
+
+  /* secondary: outlined, red shadow */
+  .btn2 {
+    --btn-shadow: var(--clr-secondary);
+    background-color: var(--clr-main);
+    border-color: var(--clr-text);
+    color: var(--clr-text);
   }
 
   .btn2:hover {
-    background-color: color-mix(in srgb, var(--clr-text-300) 75%, transparent);
-    transform: scale(1.1);
+    background-color: var(--clr-text);
+    color: var(--clr-main);
   }
 
-  .btn--steam:hover {
-    transform: scale(1.1);
-    opacity: 0.9;
+  /* for use on the red band */
+  .btn--dark {
+    background-color: var(--clr-plate);
+    color: var(--clr-white);
+  }
+
+  /* Steam keeps Steam's own colours */
+  .btn--steam {
+    --btn-shadow: #66c0f4;
+    background: linear-gradient(150deg, #0d1b32 0%, #142b4e 55%, #1b6fa3 100%);
+    color: var(--clr-white);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn2,
+    .btn--steam {
+      transition: none;
+    }
   }
 </style>

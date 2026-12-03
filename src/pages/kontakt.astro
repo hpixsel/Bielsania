@@ -1,135 +1,205 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import socials from "../components/socials.json";
 ---
 
 <Layout
   title="Kontakt"
   description="Skontaktuj się z Bielsania Entertainment – napisz do nas w sprawie współpracy, mediów lub pytań o nasze gry."
 >
+  <PageHeader
+    title="Napisz"
+    accent="do nas"
+    lead="Współpraca, media, targi albo pytania o Turbo Liar – śmiało."
+  />
+
   <div class="contact wrapper">
-    <h1>Skontaktuj <span>Się</span> z nami!</h1>
-    <div class="contact__content">
-      <form
-        action="https://formsubmit.co/30085f9fbe2a7d0ddd4e8dea23981dcb"
-        method="POST"
-      >
-        <label for="title">Tytuł wiadomości:</label>
-        <input type="text" name="Tytuł" required />
-        <label for="email"><span>Twój</span> Email:</label>
-        <input type="email" name="Email" required />
-        <label for="name"><span>Twoje</span> Imię:</label>
-        <input type="text" name="Imię" required />
-        <label for="message">Wiadomość:</label>
-        <textarea name="Wiadomość" id="message"></textarea>
-        <input type="text" name="_honey" style="display:none" />
-        <input type="hidden" name="_template" value="box" />
-        <input
-          type="hidden"
-          name="_next"
-          value="https://entertainment.bielsania.pl/wyslane/"
+    <form class="contact__form" action="https://formsubmit.co/30085f9fbe2a7d0ddd4e8dea23981dcb" method="POST">
+      <div class="field">
+        <label for="title">Tytuł wiadomości</label>
+        <input type="text" id="title" name="Tytuł" required />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="name">Twoje imię</label>
+          <input type="text" id="name" name="Imię" autocomplete="given-name" required />
+        </div>
+        <div class="field">
+          <label for="email">Twój e-mail</label>
+          <input type="email" id="email" name="Email" autocomplete="email" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="message">Wiadomość</label>
+        <textarea name="Wiadomość" id="message" rows="7" required></textarea>
+      </div>
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+      <input type="hidden" name="_template" value="box" />
+      <input type="hidden" name="_next" value="https://entertainment.bielsania.pl/wyslane/" />
+      <button class="btn contact__btn" type="submit">Wyślij wiadomość</button>
+    </form>
+
+    <aside class="contact__aside" aria-labelledby="contact-aside-title">
+      <div class="print contact__photo" style="--tilt: 2deg">
+        <img
+          loading="lazy"
+          decoding="async"
+          src="/events/BBGF1.jpg"
+          alt="Nasze stoisko z Maluchem „Cherry” na Bielsko-Biała Gaming Festival 2025"
         />
-        <button class="btn contact__btn" type="submit">Wyślij wiadomość</button>
-      </form>
-      <img src="/svgs/contactPage.svg" alt="Kontakt SVG" />
-    </div>
+        <span>BBGF 2025 – tu też nas znajdziecie</span>
+      </div>
+      <p class="contact__press">Piszesz o nas? <a href="/presskit">Zajrzyj do press kitu →</a></p>
+      <h2 id="contact-aside-title">Albo złap nas tutaj</h2>
+      <ul>
+        {
+          socials.socials.map((social) => (
+            <li>
+              <a href={social.link} target="_blank" rel="noopener">
+                {social.name} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
   </div>
-  <div class="contact__bg"></div>
 </Layout>
 
 <style>
   .contact {
-    margin-top: 2rem;
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 4rem;
   }
 
-  .contact h1 {
-    font-size: 1.5rem;
-    text-align: center;
+  .contact__form {
+    display: grid;
+    gap: 1.25rem;
   }
 
-  .contact h1 span {
-    color: var(--clr-accent);
+  .field-row {
+    display: grid;
+    gap: 1.25rem;
   }
 
-  .contact__bg {
-    display: none;
-    position: absolute;
-    inset: 0;
-    left: 45%;
-    clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%, 0 30%);
-    background-color: var(--clr-primary-100);
-    z-index: -1;
-  }
-
-  .contact__content form {
-    margin-top: 2rem;
-  }
-
-  .contact__content form label {
-    font-weight: 700;
+  .field label {
     display: block;
     margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--clr-white);
   }
 
-  .contact__content form > input + * {
-    margin-top: 1rem;
-  }
-
-  .contact__content form label span {
-    color: var(--clr-accent);
-  }
-
-  .contact__content form input,
-  .contact__content form textarea {
-    all: unset;
-    width: calc(100% - 2rem);
-    padding: 0.25rem 1rem;
-    border-radius: 2rem;
-    background-color: var(--clr-primary-300);
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 2px solid var(--clr-primary-300);
+    border-radius: 0.4rem;
+    background-color: var(--clr-primary-100);
     color: var(--clr-text);
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
   }
 
-  .contact__content form textarea {
+  .field textarea {
     resize: vertical;
     min-height: 10rem;
-    border-radius: 1rem;
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--clr-text-300);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--clr-accent);
+    box-shadow: 4px 4px 0 var(--clr-secondary);
   }
 
   .contact__btn {
+    margin-top: 0.75rem;
     border: 0;
-    font-size: 1rem;
-    margin-top: 2rem;
-    margin-inline: auto;
   }
 
-  .contact__content img {
+  .contact__photo {
+    max-width: 26rem;
+  }
+
+  .contact__photo img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .contact__photo span {
     display: block;
-    width: 100%;
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+
+  .contact__press {
     margin-top: 2rem;
+    color: var(--clr-text-300);
+  }
+
+  .contact__press a {
+    color: var(--clr-white);
+    font-weight: 600;
+    text-decoration-color: var(--clr-accent);
+    text-underline-offset: 0.3em;
+  }
+
+  .contact__aside h2 {
+    margin-top: 2.5rem;
+    font-size: 1.75rem;
+    text-transform: uppercase;
+  }
+
+  .contact__aside ul {
+    margin-top: 0.75rem;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .contact__aside a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--clr-white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .contact__aside a span {
+    color: var(--clr-accent);
+  }
+
+  .contact__aside a:hover {
+    color: var(--clr-accent);
+  }
+
+  @media (min-width: 48rem) {
+    .field-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (min-width: 60rem) {
-    .contact h1 {
-      font-size: 4rem;
-      margin-top: 4rem;
-    }
-
-    .contact__content {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: 30% 31rem;
-      justify-content: space-between;
-    }
-
-    .contact__content img {
-      margin-top: 5rem;
-    }
-
-    .contact__btn {
-      margin-left: 0;
-    }
-
-    .contact__bg {
-      display: block;
+    .contact {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 5rem;
+      align-items: start;
     }
   }
 </style>

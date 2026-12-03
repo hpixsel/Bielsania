@@ -1,68 +1,69 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Targ from "../components/Targ.astro";
+import PageHeader from "../components/PageHeader.astro";
 import { getCollection } from "astro:content";
-const allTargi = await getCollection("targi");
-const allTargiSorted = allTargi
-  .sort((x: any, y: any) => x.data.date - y.data.date)
-  .reverse();
+
+const targi = (await getCollection("targi")).sort((x: any, y: any) => y.data.date - x.data.date);
 ---
 
 <Layout
   title="Targi"
   description="Historia targów i wydarzeń branżowych, w których wzięło udział studio Bielsania Entertainment."
 >
-  <div class="targi wrapper">
-    <h1 class="targi__heading">Historia <span>targów</span></h1>
-    {
-      allTargiSorted.length > 0 ? (
-        <div class="targi__list">
-          {allTargiSorted.map((targ: any) => (
-            <Targ body={targ.body} data={targ.data} slug={targ.slug} />
-          ))}
-        </div>
-      ) : (
-        <p class="targi__empty">Wkrótce pojawi się tutaj historia targów.</p>
-      )
-    }
-  </div>
+  <PageHeader
+    title="Historia"
+    accent="targów"
+    lead="Każdy przystanek, na którym pokazywaliśmy Turbo Liar. Od pierwszego stoiska z białą klawiaturą."
+    img="/events/BBGF1.jpg"
+  />
+  {
+    targi.length > 0 ? (
+      <ol class="route wrapper">
+        {targi.map((t, i) => (
+          <Targ body={t.body} data={t.data} slug={t.slug} index={i} />
+        ))}
+      </ol>
+    ) : (
+      <p class="route__empty wrapper">Wkrótce pojawi się tutaj historia targów.</p>
+    )
+  }
 </Layout>
 
 <style>
-  .targi {
-    margin-top: 1rem;
-  }
-
-  .targi__heading {
-    font-size: 1.5rem;
-    text-align: center;
-  }
-
-  .targi__heading span {
-    color: var(--clr-accent);
-  }
-
-  .targi__list {
+  /* a dashed road line runs down the left edge, stops hang off it */
+  .route {
+    position: relative;
+    margin-top: 3rem;
+    list-style: none;
     display: grid;
-    gap: 4rem;
-    margin-top: 3rem;
+    gap: 3.5rem;
+    padding-left: 2.25rem;
   }
 
-  .targi__empty {
+  .route::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.6rem;
+    width: 4px;
+    background: repeating-linear-gradient(180deg, var(--clr-secondary) 0 1.5rem, transparent 1.5rem 2.5rem);
+  }
+
+  .route__empty {
     margin-top: 3rem;
-    text-align: center;
     color: var(--clr-text-300);
   }
 
   @media (min-width: 60rem) {
-    .targi__heading {
-      font-size: 4rem;
-      margin-top: 4rem;
+    .route {
+      padding-left: 3.5rem;
+      gap: 5rem;
     }
 
-    .targi__list {
-      gap: 5rem;
-      margin-top: 5rem;
+    .route::before {
+      left: 1rem;
     }
   }
 </style>

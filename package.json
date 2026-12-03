@@ -19,5 +19,16 @@
   "devDependencies": {
     "prettier": "^3.3.3",
     "prettier-plugin-astro": "^0.14.1"
-  }
+  },
+  "description": "![Main Page](image.png)\r Strona Bielsanii Entertainment",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpixsel/Bielsania.git"
+  },
+  "keywords": [],
+  "bugs": {
+    "url": "https://github.com/hpixsel/Bielsania/issues"
+  },
+  "homepage": "https://github.com/hpixsel/Bielsania#readme"
 }
