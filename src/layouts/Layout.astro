@@ -1,12 +1,17 @@
 ---
 import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
+import Lightbox from "../components/Lightbox.astro";
+import EasterEgg from "../components/EasterEgg.astro";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   noindex?: boolean;
+  /** strona z pełnoekranowym hero - menu startuje przezroczyste */
+  overlayNav?: boolean;
 }
 
 const SITE_NAME = "Bielsania Entertainment";
@@ -14,7 +19,11 @@ const DEFAULT_TITLE = "Bielsania Entertainment – polskie studio gier z Bielska
 const DEFAULT_DESCRIPTION = "Bielsania Entertainment to niezależne studio gier z Bielska-Białej. Tworzymy Turbo Liar: Rust & Fast – narracyjną grę wyścigową osadzoną w realiach PRL.";
 const DEFAULT_IMAGE = "/gry/tsp/TLRF2.png";
 
-const { title, description, image, noindex = false } = Astro.props;
+const { title, description, image, noindex = false, overlayNav = false } = Astro.props;
+
+// PUBLIC_PREVIEW=1 — wersja do podglądu poza naszą domeną (np. link do pokazania):
+// bez routera przejść (zmienia adres w pasku, czego ramki podglądu nie lubią) i bez Google Ads
+const PREVIEW = import.meta.env.PUBLIC_PREVIEW === "1";
 
 const pageTitle = title ? `${title} – ${SITE_NAME}` : DEFAULT_TITLE;
 const pageDescription = description ?? DEFAULT_DESCRIPTION;
@@ -63,30 +72,64 @@ const organizationSchema = {
     <meta name="twitter:image" content={ogImageURL} />
 
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+
+    <!-- przejścia między podstronami bez przeładowania -->
+    {!PREVIEW && <ClientRouter />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {
+      !PREVIEW && (
+        <>
+          <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438" />
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'AW-17965673438');
+          </script>
+        </>
+      )
+    }
   </head>
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-17965673438');
-</script>
-
   <body>
-    <div class="container">
-      <Navbar />
-      <div class="main">
-        <slot />
-      </div>
-      <Footer />
-    </div>
+    <a class="skip-link" href="#tresc">Przejdź do treści</a>
+    <Navbar overlay={overlayNav} />
+    <main id="tresc" class={overlayNav ? "main" : "main main--offset"}>
+      <slot />
+    </main>
+    <Footer />
+    <Lightbox />
+    <EasterEgg />
   </body>
 </html>
 
 <style is:global>
-  @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+  /* link "Przejdź do treści" - widoczny tylko przy nawigacji klawiaturą */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 3000;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background: var(--sodium);
+    color: #140c03;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
 
   *,
   *::before,
@@ -98,130 +141,299 @@ const organizationSchema = {
   }
 
   :root {
-    --clr-main: #0f0c0f;
-    --clr-primary: #c1b6c1;
-    --clr-primary-300: #c1b6c129;
-    --clr-primary-100: #c2b7c20d;
-    --clr-secondary: #dc4936;
-    --clr-accent: #e57567;
-    --clr-nav-menu: #0f0c0fe6;
-    --clr-text: #eeedee;
-    --clr-text-300: #8b888b;
-    --clr-white: #fff;
-    --clr-black: #000;
+    /* PRL-owska noc */
+    --night: #0f0c0f; /* tło z brancha adamek-proposal (to samo co na obecnej stronie) */
+    --night-2: #181318;
+    --asphalt: #171217;
+    --line: rgb(255 255 255 / 0.08);
+    --text: #ebe5da;
+    --text-soft: rgb(235 229 218 / 0.8);
+    --muted: #8d8f96;
+    /* latarnia sodowa */
+    --sodium: #f4992f;
+    --sodium-hi: #ffb14e;
+    --sodium-glow: rgb(244 153 47 / 0.13);
+    /* zanikająca czerwień */
+    --red-glow: rgb(160 24 12 / 0.55);
+    /* skróty - milicyjny chłód */
+    --cold: #9ab8e6;
+    --cold-deep: #08111d;
+
+    --head: "Chakra Petch", "IBM Plex Sans", sans-serif;
+    --body: "IBM Plex Sans", system-ui, sans-serif;
+    --nav-h: 108px; /* stała wysokość menu na desktopie */
   }
 
   html {
     scroll-behavior: smooth;
+    background: var(--night);
+    /* zawsze rezerwuj miejsce na pasek przewijania - krótkie strony (np. kontakt)
+       nie przesuwają się wtedy w bok przy przełączaniu */
+    scrollbar-gutter: stable;
   }
 
   body {
-    font-family: "Poppins", sans-serif;
-    background-color: var(--clr-main);
-    color: var(--clr-text);
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    color: var(--clr-white);
-    line-height: 1;
-  }
-
-  p {
-    line-height: 1.6;
-  }
-
-  img,
-  svg {
-    display: block;
-    max-width: 100%;
-  }
-
-  .container {
+    font: 400 17px/1.65 var(--body);
+    color: var(--text);
+    background: var(--night);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    min-height: 100dvh;
-  }
-
-  .wrapper {
-    width: min(calc(100% - 3rem), 60rem);
-    margin-inline: auto;
   }
 
   .main {
     flex-grow: 1;
   }
 
-  .btn {
-    display: block;
-    padding: 1rem 2rem;
-    background-color: var(--clr-secondary);
-    color: var(--clr-text);
-    text-decoration: none;
-    font-weight: 500;
-    border-radius: 10rem;
-    width: fit-content;
-    cursor: pointer;
-    transition:
-      background-color 125ms ease-out,
-      transform 125ms ease-in;
+  .main--offset {
+    padding-top: var(--nav-h);
   }
 
-  .btn2{
+  img,
+  svg,
+  video {
     display: block;
-    padding: 1rem 2rem;
-    border: 2px solid var(--clr-text);
-    color: var(--clr-text);
-    text-decoration: none;
-    font-weight: 500;
-    border-radius: 10rem;
-    width: fit-content;
-    cursor: pointer;
-    transition:
-      background-color 125ms ease-out,
-      transform 125ms ease-in;
+    max-width: 100%;
   }
 
-  .btn--steam {
-    display: flex;
+  img {
+    height: auto;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sodium);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--head);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+  }
+
+  h3 {
+    font-size: 1.25em;
+  }
+
+  .wrap {
+    width: min(1160px, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+
+  /* stożek światła latarni sodowej nad sekcją */
+  .lamp {
+    position: relative;
+    isolation: isolate;
+    /* stożek jest szerszy/wyższy niż sekcja - przycinamy go, inaczej na telefonie
+       strona rozpycha się w bok, a pod stopką zostaje pusta przestrzeń */
+    overflow: clip;
+  }
+
+  .lamp::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    top: 0;
+    left: var(--lamp-x, 50%);
+    width: min(900px, 140vw);
+    height: 700px;
+    translate: -50% 0;
+    background: radial-gradient(
+      closest-side at 50% 0%,
+      var(--sodium-glow),
+      rgb(244 153 47 / 0.04) 55%,
+      transparent
+    );
+  }
+
+  /* ---------- przyciski: jeden rozmiar, jedna ramka, po najechaniu tylko rozjaśnienie ---------- */
+  .btn-sodium,
+  .btn-steam,
+  .btn-ghost {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 2rem;
-    border: 2px solid rgb(23, 29, 37);
-    background-color: rgb(26, 53, 94);
-    background: linear-gradient(
-      150deg,
-      rgba(13, 27, 50, 1) 0%,
-      rgb(20, 43, 78) 50%,
-      rgba(19, 122, 173, 1) 100%
-      );
-    color: var(--clr-text);
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.1rem;
+    padding: 0 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: 600 1rem/1 var(--body);
     text-decoration: none;
-    font-weight: 500;
-    border-radius: 10rem;
-    width: fit-content;
     cursor: pointer;
     transition:
-      background-color 125ms ease-out,
-      transform 125ms ease-in;
+      background 0.2s,
+      border-color 0.2s,
+      color 0.2s;
   }
 
-  .btn:hover {
-    background-color: color-mix(in srgb, var(--clr-secondary) 75%, transparent);
-    transform: scale(1.1);
+  .btn-sodium svg,
+  .btn-steam svg {
+    width: 20px;
+    height: 20px;
   }
 
-  .btn2:hover {
-    background-color: color-mix(in srgb, var(--clr-text-300) 75%, transparent);
-    transform: scale(1.1);
+  /* główna akcja - kolor latarni sodowej */
+  .btn-sodium {
+    background: var(--sodium);
+    border-color: var(--sodium);
+    color: #140c03;
   }
 
-  .btn--steam:hover {
-    transform: scale(1.1);
-    opacity: 0.9;
+  .btn-sodium:hover {
+    background: var(--sodium-hi);
+    border-color: var(--sodium-hi);
+  }
+
+  /* Steam - w kolorach sklepu Steam (granat #1b2838, akcent #66c0f4) */
+  .btn-steam {
+    background: #1b2838;
+    border-color: #2a475e;
+    color: #fff;
+  }
+
+  .btn-steam svg {
+    color: #66c0f4;
+  }
+
+  .btn-steam:hover {
+    background: #2a475e;
+    border-color: #66c0f4;
+  }
+
+  /* drugorzędna akcja - obrys */
+  .btn-ghost {
+    background: transparent;
+    border-color: rgb(255 255 255 / 0.22);
+    color: var(--text);
+  }
+
+  .btn-ghost:hover {
+    border-color: rgb(255 255 255 / 0.55);
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  /* link tekstowy w kolorze latarni */
+  .link {
+    color: var(--sodium);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px solid rgb(244 153 47 / 0.4);
+    padding-bottom: 2px;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .link:hover {
+    color: var(--sodium-hi);
+    border-color: var(--sodium-hi);
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  /* nagłówek podstron */
+  .page-head {
+    padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .page-head p {
+    margin-top: 1.1rem;
+    max-width: 36em;
+    color: var(--text-soft);
+    font-size: 1.08rem;
+  }
+
+  /* treść z markdowna */
+  .prose {
+    color: var(--text-soft);
+    max-width: 42em;
+  }
+
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+
+  .prose a {
+    color: var(--sodium);
+  }
+
+  /* wejścia sekcji */
+  .reveal {
+    opacity: 0;
+    translate: 0 22px;
+    transition:
+      opacity 0.9s,
+      translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .reveal.in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .reveal {
+      opacity: 1;
+      translate: none;
+      transition: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    :root {
+      --nav-h: 68px;
+    }
   }
 </style>
+
+<script>
+  import { onPage } from "../utils/page";
+
+  // wejścia sekcji
+  onPage((signal) => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    signal.addEventListener("abort", () => io.disconnect());
+  });
+
+  // przy nawigacji bez przeładowania gtag nie liczy odsłon sam - wysyłamy je ręcznie
+  document.addEventListener("astro:after-swap", () => {
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+    w.gtag?.("event", "page_view", { page_location: location.href, page_title: document.title });
+  });
+</script>

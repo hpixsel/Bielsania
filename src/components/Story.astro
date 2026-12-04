@@ -1,0 +1,142 @@
+---
+/*
+ * Świat opowieści Józka: plakat Józka z maluchem pod latarnią na całą szerokość,
+ * tekst po lewej na ciemnym niebie. Tło delikatnie przesuwa się przy przewijaniu.
+ */
+const { game } = Astro.props;
+const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.imgs[0];
+---
+
+<section class="story" id="gra" data-story>
+  <img class="story__bg" src={bg} alt="" loading="lazy" />
+  <div class="wrap story__inner">
+    <div class="story__text reveal">
+      <blockquote>
+        <h2>„Za komuny było lepiej”</h2>
+        <cite>- Józek Środa</cite>
+      </blockquote>
+      <p>
+        Bielsko-Biała, lata 70. i 80. Przy wigilijnym stole Józek Środa opowiada wnukowi, jak wyglądało życie za
+        komuny. Z czasem jego historie coraz bardziej odbiegają od rzeczywistości - nie ma w nich miejsca na nic
+        nudnego ani smutnego.
+      </p>
+      <a class="link" href={"/gry/" + game.slug}>Więcej o grze</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage } from "../utils/page";
+
+  // delikatna paralaksa tła
+  onPage((signal) => {
+    const sec = document.querySelector<HTMLElement>("[data-story]");
+    if (!sec || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = sec.getBoundingClientRect();
+      const off = r.top + r.height / 2 - innerHeight / 2;
+      sec.style.setProperty("--py", (off * -0.12).toFixed(1) + "px");
+    };
+    addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true, signal },
+    );
+    update();
+  });
+</script>
+
+<style>
+  .story {
+    --py: 0px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: clamp(480px, 70vh, 660px);
+    display: grid;
+    align-items: center;
+    padding-block: clamp(4rem, 8vw, 6rem);
+  }
+
+  /* plakat zajmuje prawą połowę sekcji i płynnie przechodzi w tło po lewej - widać całą scenę */
+  .story__bg {
+    position: absolute;
+    top: -8%;
+    right: 0;
+    width: min(50%, 720px);
+    height: 116%;
+    object-fit: cover;
+    object-position: 58% 48%;
+    z-index: -2;
+    transform: translateY(var(--py));
+    will-change: transform;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+  }
+
+  /* wtopienie w tło u góry i na dole */
+  .story::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, var(--night) 0%, transparent 18%, transparent 82%, var(--night) 100%);
+  }
+
+  .story__text {
+    max-width: 34rem;
+    display: grid;
+    gap: 1.3rem;
+    justify-items: start;
+  }
+
+  h2 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+  }
+
+  cite {
+    display: block;
+    margin-top: 0.7rem;
+    font-style: normal;
+    color: var(--sodium);
+    font-weight: 500;
+  }
+
+  p {
+    color: var(--text-soft);
+    font-size: 1.08rem;
+  }
+
+  @media (max-width: 760px) {
+    .story {
+      align-items: end;
+      min-height: 640px;
+    }
+
+    .story__bg {
+      width: 100%;
+      object-position: 68% 50%;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .story::after {
+      background:
+        linear-gradient(0deg, rgb(15 12 15 / 0.95) 30%, rgb(15 12 15 / 0.4) 65%, rgb(15 12 15 / 0.2)),
+        linear-gradient(180deg, var(--night) 0%, transparent 15%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story__bg {
+      transform: none;
+    }
+  }
+</style>

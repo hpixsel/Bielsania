@@ -1,6 +1,7 @@
 ---
 date: 1749329600000
 name: "Pixel Heaven 2025"
+team: ["janusz","nowak"]
 location: "Warszawska Szkoła Filmowa, Warszawa, Polska"
 imgs: ["../events/PXH1.jpg", "../events/PXH2.jpg", "../events/PXH3.jpg", "../events/PXH4.jpg"]
 img: "../events/PXH1.jpg"

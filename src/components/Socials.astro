@@ -1,45 +1,128 @@
 ---
 import socials from "./socials.json";
+const { heading = "Kontakt" } = Astro.props;
+const EMAIL = "info@bielsania.com";
 ---
 
-<div class="socials wrapper">
-    {socials.socials.map((social) => (
-        <a href={social.link} target="_blank">
-            <img src={`/socials/${social.img}`} alt={social.name} />
+<section class="social lamp" id="kontakt">
+  <div class="wrap social__grid reveal">
+    <div class="social__text">
+      {heading && <h2>{heading}</h2>}
+      <a class="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <p class="mail-note">Media, współpraca, targi albo pytanie o grę.</p>
+      <p class="support">
+        Chcesz nas wesprzeć?
+        <a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">
+          <img src="/svgs/patronite.svg" alt="" width="19" height="24" />Patronite
         </a>
-    ))}
-</div>
+      </p>
+    </div>
+
+    <div class="tiles" aria-label="Nasze social media">
+      {
+        socials.socials.map((s) => (
+          <a href={s.link} target="_blank" rel="noopener">
+            <img src={`/socials/${s.img}`} alt={s.name} width="188" height="250" loading="lazy" />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
 
 <style>
-    .socials {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        row-gap: 0.75rem;
-        margin-block: 4rem;
+  .social {
+    padding-block: clamp(2rem, 4vw, 3rem) 0;
+  }
+
+  .social__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .social__text {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
+  .mail {
+    display: inline-block;
+    font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+    font-weight: 600;
+    color: var(--sodium);
+    text-decoration: none;
+    border-bottom: 2px solid rgb(244 153 47 / 0.4);
+    padding-bottom: 0.15rem;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .mail:hover {
+    color: var(--sodium-hi);
+    border-color: var(--sodium-hi);
+  }
+
+  .mail-note {
+    color: var(--muted);
+  }
+
+  .tiles {
+    display: flex;
+    justify-content: flex-end;
+    gap: clamp(0.5rem, 1.6vw, 1.2rem);
+  }
+
+  .tiles a {
+    width: clamp(56px, 9vw, 104px);
+    filter: grayscale(1) brightness(0.85);
+    transition:
+      filter 0.25s,
+      transform 0.25s;
+  }
+
+  .tiles a:hover,
+  .tiles a:focus-visible {
+    filter: none;
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  .support {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .support a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: 0.4rem;
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+
+  .support img {
+    height: 20px;
+    width: auto;
+  }
+
+  .support a:hover {
+    color: var(--sodium-hi);
+  }
+
+  @media (max-width: 860px) {
+    .social__grid {
+      grid-template-columns: 1fr;
     }
 
-    .socials > a {
-        width: calc(100% / 3);
-        filter: grayscale(100%);
-        transition:
-            filter 200ms ease-in-out,
-            transform 200ms ease-in-out;
+    .tiles {
+      justify-content: flex-start;
     }
-
-    .socials > a:is(:hover, :focus) {
-        filter: grayscale(0%);
-        transform: scale(1.1);
-    }
-
-    @media (min-width: 60rem) {
-        .socials {
-            margin-block: 5rem;
-        }
-
-        .socials > a {
-            width: calc(100% / 5);
-        }
-    }
+  }
 </style>

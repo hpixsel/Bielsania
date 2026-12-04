@@ -1,71 +1,70 @@
-<div class="about wrapper">
-  <div class="about__text">
-    <h2>Kim jesteśmy?</h2>
-    <p>
-      Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI wieku. Dzięki tak skomplikowanej
-      cyfrowej konstrukcji jesteśmy w stanie przekazać Wam to, na czym nam zależy - klimat. 
-      Jesteśmy młodą grupą pasjonatów informatyki, którzy postanowili wykorzystać najnowsze narzędzia technologiczne 
-      w swój sposób - użyć tych narzędzi właściwie. Tym jest Bielsania Entertainment.
-    </p>
-    <p>
-      Wszystko zaczęło się w technikum z wizji gry, która pokaże polskie realia w cyfrowym świecie.
-      Długa praca i nauka po czasie zaczęła przynosić efekty a my dostaliśmy szansę żeby pokazać
-      wam coś, co wierzymy że pobudzi wyobraźnie i skłoni do refleksji.
-    </p>
-    <a class="about__btn btn2" href="/zespol">Poznaj zespół</a>
+<section class="about lamp">
+  <div class="wrap about__grid reveal">
+    <div class="about__photo">
+      <img src="/img/panel.webp" alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar" loading="lazy" width="770" height="450" />
+    </div>
+    <div class="about__text">
+      <h2>Bielsania</h2>
+      <p class="lead">
+        Niezależne studio gier z Bielska-Białej. Wszystko zaczęło się w technikum, od wizji gry, która pokaże polskie
+        realia w cyfrowym świecie.
+      </p>
+      <p>
+        Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI wieku. Dzięki nim możemy przekazać to, na
+        czym zależy nam najbardziej - klimat. Długa praca i nauka zaczęły przynosić efekty, a my dostaliśmy szansę, żeby
+        pokazać Wam coś, co pobudzi wyobraźnię i skłoni do refleksji.
+      </p>
+
+      <a class="btn-ghost" href="/zespol">Poznaj nas</a>
+    </div>
   </div>
-  <div class="about__svg">
-    <img src="/svgs/about.svg" alt="About SVG" />
-  </div>
-</div>
+</section>
 
 <style>
   .about {
-    background-color: var(--clr-primary-300);
-    border-radius: 2rem;
-    padding: 1.5rem;
-    text-wrap: pretty;
-    margin-top: 4rem;
+    --lamp-x: 25%;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .about__text h2 {
-    display: flex;
-    gap: 0.5rem;
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
 
-  .about__text h2::before {
-    content: "";
-    display: block;
-    width: 4px;
-    height: 1.5rem;
-    background-color: var(--clr-secondary);
+  .about__photo {
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
   }
 
-  .about__text p {
-    margin-top: 1rem;
+  .about__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  .about__btn {
-    margin-top: 1.5rem;
+  .about__text {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
   }
 
-  .about__svg {
-    margin-top: 2rem;
+  .lead {
+    font-size: 1.15rem;
+    color: var(--text);
   }
 
-  @media (min-width: 60rem) {
-    .about {
-      display: flex;
-      gap: 1rem;
+  .about__text > p:not(.lead) {
+    color: var(--text-soft);
+  }
+
+
+  @media (max-width: 860px) {
+    .about__grid {
+      grid-template-columns: 1fr;
     }
-
-    .about__text {
-      width: 60%;
-    }
-
-    .about__svg {
-      width: 40%;
-    }
   }
+
 </style>
