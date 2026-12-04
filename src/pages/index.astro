@@ -1,21 +1,28 @@
 ---
 import { getCollection } from "astro:content";
-import Hero from "../components/Hero.astro";
-import About from "../components/About.astro";
 import Layout from "../layouts/Layout.astro";
-import Support from "../components/Support.astro";
-import GameShowcase from "../components/GameShowcase.astro";
+import Hero from "../components/Hero.astro";
+import Story from "../components/Story.astro";
+import Shortcut from "../components/Shortcut.astro";
+import About from "../components/About.astro";
+import Cta from "../components/Cta.astro";
 import Socials from "../components/Socials.astro";
-import News from "../components/News.astro";
 
-const flagship = (await getCollection("games")).find((g) => g.data.inDevelopment);
+const flagship = (await getCollection("games"))
+  .filter((g) => g.data.inDevelopment)
+  .sort((a, b) => b.data.added - a.data.added)[0];
 
-const videoGameSchema = flagship && {
+const shots = flagship.data.imgs.map((i) => "/gry" + i);
+// ostatni zrzut to nocny "skrót" - reszta to ciepły świat opowieści
+const warmShots = shots.slice(0, -1);
+const coldShot = shots[shots.length - 1];
+
+const videoGameSchema = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   name: flagship.data.title,
   description: flagship.data.description,
-  image: flagship.data.imgs[0] ? new URL("/gry" + flagship.data.imgs[0], Astro.site).toString() : undefined,
+  image: new URL(shots[0], Astro.site).toString(),
   url: new URL("/gry/" + flagship.slug, Astro.site).toString(),
   publisher: {
     "@type": "Organization",
@@ -24,17 +31,12 @@ const videoGameSchema = flagship && {
 };
 ---
 
-<Layout>
-  {videoGameSchema && (
-    <script type="application/ld+json" set:html={JSON.stringify(videoGameSchema)} />
-  )}
-  <Hero />
-  <GameShowcase />
-  <News />
+<Layout overlayNav>
+  <script type="application/ld+json" set:html={JSON.stringify(videoGameSchema)} />
+  <Hero game={flagship} />
+  <Story game={flagship} shots={warmShots} />
+  <Shortcut warm={warmShots[1]} cold={coldShot} />
+  <Cta game={flagship} />
   <About />
-  <Support />
   <Socials />
-  <div class="wrapper">
-    <hr>
-  </div>
 </Layout>

@@ -1,0 +1,251 @@
+<!-- Powiększanie zdjęć: każdy <a data-lightbox="grupa" href="obraz"> otwiera się w oknie -->
+<dialog class="lightbox" id="lightbox" aria-label="Podgląd zdjęcia">
+  <button class="lightbox__close" aria-label="Zamknij">×</button>
+  <button class="lightbox__nav lightbox__prev" aria-label="Poprzednie">‹</button>
+  <div class="lightbox__stage">
+    <img alt="" />
+  </div>
+  <button class="lightbox__nav lightbox__next" aria-label="Następne">›</button>
+  <p class="lightbox__count" aria-live="polite"></p>
+</dialog>
+
+<script>
+  import { onPage } from "../utils/page";
+
+  const OUT_MS = 180;
+
+  onPage((signal) => {
+    const dlg = document.getElementById("lightbox") as HTMLDialogElement;
+    const img = dlg.querySelector("img")!;
+    const count = dlg.querySelector(".lightbox__count")!;
+    let group: HTMLAnchorElement[] = [];
+    let idx = 0;
+    let busy = false;
+
+    const setContent = () => {
+      img.src = group[idx].href;
+      img.alt = group[idx].querySelector("img")?.alt ?? "";
+      count.textContent = group.length > 1 ? `${idx + 1} / ${group.length}` : "";
+      dlg.classList.toggle("lightbox--single", group.length < 2);
+    };
+
+    // dir: 1 = następne (wjeżdża z prawej), -1 = poprzednie (z lewej)
+    const go = (dir: 1 | -1) => {
+      if (busy || group.length < 2) return;
+      busy = true;
+      img.dataset.state = dir > 0 ? "out-left" : "out-right";
+      setTimeout(() => {
+        idx = (idx + dir + group.length) % group.length;
+        img.style.transition = "none";
+        img.dataset.state = dir > 0 ? "in-right" : "in-left";
+        setContent();
+        const enter = () => {
+          void img.offsetWidth; // wymuś przeliczenie, żeby animacja ruszyła z boku
+          img.style.transition = "";
+          img.dataset.state = "";
+          busy = false;
+        };
+        if (img.complete) requestAnimationFrame(enter);
+        else img.addEventListener("load", enter, { once: true });
+      }, OUT_MS);
+    };
+
+    // capture: musimy zdążyć przed routerem przejść, który inaczej otworzy obrazek jak podstronę
+    document.addEventListener(
+      "click",
+      (e) => {
+        const target = e.target as HTMLElement;
+        // <a data-lightbox="grupa"> - zdjęcie z grupy
+        // [data-lightbox-open="grupa" data-index="n"] - dowolny element otwierający grupę od n-tego zdjęcia
+        const a = target.closest<HTMLAnchorElement>("a[data-lightbox]");
+        const opener = target.closest<HTMLElement>("[data-lightbox-open]");
+        if (!a && !opener) return;
+        e.preventDefault();
+        const name = a ? a.dataset.lightbox : opener!.dataset.lightboxOpen;
+        group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${name}"]`)];
+        if (!group.length) return;
+        idx = a ? Math.max(0, group.indexOf(a)) : Math.min(group.length - 1, Number(opener!.dataset.index) || 0);
+        img.dataset.state = "";
+        setContent();
+        dlg.showModal();
+      },
+      { signal, capture: true },
+    );
+
+    dlg.querySelector(".lightbox__close")!.addEventListener("click", () => dlg.close());
+    dlg.querySelector(".lightbox__prev")!.addEventListener("click", () => go(-1));
+    dlg.querySelector(".lightbox__next")!.addEventListener("click", () => go(1));
+    dlg.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      if (t === dlg || t.classList.contains("lightbox__stage")) dlg.close();
+    });
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") go(1);
+    });
+
+    // przesuwanie palcem
+    let x0: number | null = null;
+    dlg.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+    dlg.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      x0 = null;
+    });
+  });
+</script>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    /* 100% zamiast 100vw - vw liczy też miejsce na pasek przewijania i okno wychodziło za ekran */
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  .lightbox[open] {
+    animation: lb-fade 0.25s ease-out;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(4 5 8 / 0.93);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox[open]::backdrop {
+    animation: lb-fade 0.25s ease-out;
+  }
+
+  .lightbox__stage {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+
+  /* zdjęcie zawsze mieści się w oknie w całości */
+  .lightbox img {
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 11rem);
+    max-height: calc(100dvh - 9rem);
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.8);
+    transition:
+      opacity 0.22s ease,
+      translate 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .lightbox img[data-state="out-left"] {
+    opacity: 0;
+    translate: -60px 0;
+  }
+
+  .lightbox img[data-state="out-right"] {
+    opacity: 0;
+    translate: 60px 0;
+  }
+
+  .lightbox img[data-state="in-right"] {
+    opacity: 0;
+    translate: 60px 0;
+  }
+
+  .lightbox img[data-state="in-left"] {
+    opacity: 0;
+    translate: -60px 0;
+  }
+
+  @keyframes lb-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .lightbox button {
+    position: absolute;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.4);
+    color: var(--text);
+    border: 1px solid var(--line);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .lightbox button:hover {
+    border-color: var(--sodium);
+    color: var(--sodium);
+  }
+
+  .lightbox__close {
+    top: 1.2rem;
+    right: 1.2rem;
+  }
+
+  .lightbox__prev {
+    left: 1.2rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .lightbox__next {
+    right: 1.2rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .lightbox--single .lightbox__nav {
+    display: none;
+  }
+
+  .lightbox__count {
+    position: absolute;
+    bottom: 1.4rem;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 700px) {
+    .lightbox img {
+      max-width: calc(100vw - 1.5rem);
+      max-height: calc(100dvh - 10rem);
+    }
+
+    .lightbox__nav {
+      top: auto !important;
+      bottom: 1rem;
+      translate: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox img,
+    .lightbox[open],
+    .lightbox[open]::backdrop {
+      transition: none;
+      animation: none !important;
+    }
+  }
+</style>

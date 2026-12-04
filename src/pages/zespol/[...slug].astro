@@ -1,0 +1,299 @@
+---
+/* Strona pojedynczej osoby z zespołu */
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { romanMonthYear, targThumb } from "../../utils/date";
+
+export async function getStaticPaths() {
+  const team = (await getCollection("team")).sort((a, b) => a.data.name.localeCompare(b.data.name));
+  return team.map((entry, i) => ({
+    params: { slug: entry.slug },
+    props: { entry, prev: team[(i - 1 + team.length) % team.length], next: team[(i + 1) % team.length] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { data } = entry;
+const bio = (entry.body ?? "").trim();
+
+// gry, przy których pracuje (po imieniu i nazwisku w zespole gry)
+const games = (await getCollection("games"))
+  .map((g) => ({ g, member: g.data.team.find((m) => m.name === data.name) }))
+  .filter((x) => x.member);
+
+// targi, na których była (pole `team` w src/content/targi), od najnowszych
+const events = (await getCollection("targi"))
+  .filter((t) => t.data.team?.includes(entry.slug))
+  .sort((a, b) => b.data.date - a.data.date);
+
+const links = [
+  { href: data.linkedin, label: "LinkedIn" },
+  { href: data.facebook, label: "Facebook" },
+  { href: data.twitter, label: "X" },
+].filter((l) => l.href);
+---
+
+<Layout title={data.name} description={`${data.name}${data.nickname ? ` (@${data.nickname})` : ""} - ${data.role.join(", ")}. Zespół Bielsania Entertainment.`} image={"/zespol/" + data.img}>
+  <header class="page-head lamp">
+    <div class="wrap profile">
+      <div class="profile__text">
+        <h1>{data.name}</h1>
+        {data.nickname && <span class="nick">@{data.nickname}</span>}
+        <p class="role">{data.role.join(" · ")}</p>
+        {bio && <p class="bio">{bio}</p>}
+        {
+          links.length > 0 && (
+            <div class="links">
+              {links.map((l) => (
+                <a class="link" href={l.href} target="_blank" rel="noopener">
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      <div class="profile__img">
+        <img src={"/zespol/" + data.img} alt={data.name} />
+      </div>
+    </div>
+  </header>
+
+  {
+    games.length > 0 && (
+      <section class="works">
+        <div class="wrap">
+          <h2 class="reveal">Pracuje nad</h2>
+          <div class="works__list">
+            {games.map(({ g, member }) => (
+              <a class="work reveal" href={"/gry/" + g.slug}>
+                <img src={"/gry" + g.data.imgs[0]} alt="" loading="lazy" />
+                <span class="work__text">
+                  <b>{g.data.title}</b>
+                  <small>{member!.role.join(" · ")}</small>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    events.length > 0 && (
+      <section class="events">
+        <div class="wrap">
+          <h2 class="reveal">Na targach</h2>
+          <ul class="events__list reveal">
+            {events.map((t) => (
+              <li>
+                <a href={"/targi/" + t.slug}>
+                  {t.data.img && <img src={targThumb(t.data.img)} alt="" loading="lazy" />}
+                  <span>
+                    <b>{t.data.name}</b>
+                    <time>{romanMonthYear(t.data.date)}</time>
+                    <small>{t.data.location.replace(/,\s*Polska$/, "")}</small>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <nav class="wrap pager" aria-label="Inne osoby z zespołu">
+    <a href={"/zespol/" + prev.slug}><span aria-hidden="true">←</span> {prev.data.name}</a>
+    <a href="/zespol">Cały zespół</a>
+    <a href={"/zespol/" + next.slug}>{next.data.name} <span aria-hidden="true">→</span></a>
+  </nav>
+</Layout>
+
+<style>
+  .profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .nick {
+    display: block;
+    margin-top: 0.6rem;
+    color: var(--sodium);
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  .role {
+    margin-top: 1.2rem !important;
+    font: 700 0.85rem/1.4 var(--body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted) !important;
+  }
+
+  .bio {
+    font-size: 1.1rem !important;
+    line-height: 1.7;
+  }
+
+  .links {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.6rem;
+  }
+
+  .profile__img {
+    aspect-ratio: 4 / 5;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9);
+  }
+
+  .profile__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .works {
+    padding-block: clamp(1rem, 3vw, 2rem);
+  }
+
+  .works__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.6rem;
+  }
+
+  .work {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.7rem;
+    border-radius: 10px;
+    background: var(--night-2);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .work:hover {
+    border-color: rgb(244 153 47 / 0.5);
+  }
+
+  .work img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .work b {
+    display: block;
+    font: 600 1.15rem/1.2 var(--head);
+  }
+
+  .work small {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--muted);
+  }
+
+  .events {
+    padding-block: clamp(2rem, 4vw, 3rem) 0;
+  }
+
+  .events__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    grid-auto-rows: 1fr;
+    gap: 1rem;
+    margin-top: 1.6rem;
+  }
+
+  /* wszystkie karty tej samej wysokości (dłuższe nazwy zawijają się na kilka linii) */
+  .events__list li {
+    display: flex;
+  }
+
+  .events__list a {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.9rem;
+    align-items: center;
+    padding: 0.6rem;
+    border-radius: 10px;
+    background: var(--night-2);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .events__list a:hover {
+    border-color: rgb(244 153 47 / 0.5);
+  }
+
+  .events__list img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .events__list b {
+    display: block;
+    font: 600 1rem/1.2 var(--head);
+  }
+
+  .events__list time {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--sodium);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .events__list small {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .pager a:hover {
+    color: var(--sodium-hi);
+  }
+
+  @media (max-width: 860px) {
+    .profile {
+      grid-template-columns: 1fr;
+    }
+
+    .profile__img {
+      order: -1;
+      width: min(380px, 100%);
+    }
+  }
+</style>

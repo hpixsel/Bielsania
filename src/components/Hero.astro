@@ -1,235 +1,132 @@
 ---
-import { getCollection } from "astro:content";
+import Steam from "./icons/Steam.astro";
 
-const inDevGames = (await getCollection("games"))
-  .filter((g) => g.data.inDevelopment)
-  .sort((x: any, y: any) => x.data.added - y.data.added)
-  .reverse();
-
-const flagship = inDevGames[0];
-const flagshipImg = flagship ? "/gry" + flagship.data.imgs[0] : undefined;
-const flagshipLogo = flagship?.data.logo ? "/gry" + flagship.data.logo : undefined;
+const { game } = Astro.props;
+const logo = game.data.logo ? "/gry" + game.data.logo : undefined;
+const poster = "/gry" + game.data.imgs[0];
+const INTRO_SKIP = 6;
 ---
 
-<div class="hero">
-  <div class="hero__media">
-    <video
-      class="hero__media__video"
-      src="/hero.webm"
-      poster={flagshipImg}
-      autoplay
-      muted
-      loop
-      playsinline
-    ></video>
-    {flagshipImg && <img class="hero__media__still" src={flagshipImg} alt="" />}
+<section class="hero">
+  <!-- pierwsze ~5 s filmu to plansza z logo - zaczynamy od rozgrywki i do niej wracamy -->
+  <video class="hero__media" id="heroVideo" src={`/hero.webm#t=${INTRO_SKIP}`} poster={poster} autoplay muted playsinline preload="auto"></video>
+  <img class="hero__media hero__still" src={poster} alt="" />
+  <div class="hero__content">
+    <h1>
+      {logo ? <img class="hero__logo" src={logo} alt={game.data.title} width="1400" height="375" /> : game.data.title}
+    </h1>
+    <p class="hero__tagline">Historia, która z&nbsp;każdym kilometrem odjeżdża od prawdy</p>
+    <div class="hero__btns">
+      {
+        game.data.steam && (
+          <a class="btn-steam" href={game.data.steam} target="_blank" rel="noopener">
+            <Steam /> Dodaj do listy życzeń
+          </a>
+        )
+      }
+      <a class="btn-ghost" href="/zespol">Poznaj studio</a>
+    </div>
   </div>
-  <div class="hero__overlay"></div>
-  <div class="wrapper hero__content">
-    {
-      flagship ? (
-        <>
-          
-          {flagshipLogo ? (
-            <img class="hero__logo" src={flagshipLogo} alt={flagship.data.title} />
-          ) : (
-            <h1 class="hero__title">
-              Turbo Liar: <span>Rust &amp; Fast</span>
-            </h1>
-          )}
-          <p class="hero__desc">{flagship.data.description}</p>
-          <div class="hero__btns">
-            {flagship.data.steam && (
-              <a class="hero__btn btn--steam" href={flagship.data.steam} target="_blank">
-                <img src="/svgs/steam.svg" alt="Steam" />
-                Dodaj do listy życzeń
-              </a>
-            )}
-            <a class="hero__btn btn2" href="#galeria">Zobacz zrzuty ekranu</a>
-          </div>
-        </>
-      ) : (
-        <>
-          <h1 class="hero__title">
-            Wspólnie eksplorujemy <span>światy</span> gier!
-          </h1>
-          <p class="hero__desc">
-            Nasza misja to nie tylko tworzenie gier, ale także budowanie
-            społeczności, gdzie pasjonaci mogą się spotkać i dzielić
-            wspólnymi doświadczeniami
-          </p>
-          <div class="hero__btns">
-            <a class="hero__btn btn" href="/gry">
-              Sprawdź Nasze Gry
-            </a>
-            <a
-              class="hero__btn btn--steam"
-              href="https://store.steampowered.com/curator/45563839"
-              target="_blank"
-            >
-              <img src="/svgs/steam.svg" alt="Steam" />
-              Steam
-            </a>
-          </div>
-        </>
-      )
-    }
-  </div>
-</div>
+</section>
+
+<script>
+  import { onPage } from "../utils/page";
+
+  onPage(() => {
+    const v = document.getElementById("heroVideo") as HTMLVideoElement | null;
+    if (!v) return;
+    const start = 6;
+    const skipIntro = () => {
+      if (v.currentTime < start) v.currentTime = start;
+    };
+    if (v.readyState >= 1) skipIntro();
+    v.addEventListener("loadedmetadata", skipIntro);
+    v.addEventListener("ended", () => {
+      v.currentTime = start;
+      v.play();
+    });
+    v.play().catch(() => {});
+  });
+</script>
 
 <style>
   .hero {
-    margin-top: -5rem;
     position: relative;
-    min-height: 100svh;
-    display: flex;
-    align-items: flex-end;
+    height: 100svh;
+    min-height: 560px;
+    max-height: 1080px;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    padding-bottom: clamp(3.5rem, 11vh, 7.5rem);
     text-align: center;
+    isolation: isolate;
     overflow: hidden;
-    padding-block: 8rem 4rem;
   }
 
   .hero__media {
     position: absolute;
     inset: 0;
-    z-index: -2;
-  }
-
-  .hero__media__video,
-  .hero__media__still {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 50%;
+    z-index: -2;
   }
 
-  .hero__media__still {
+  .hero__still {
     display: none;
-    position: absolute;
-    inset: 0;
   }
 
-  .hero__overlay {
+  /* kontrast: przyciemnienie całości + ciemna plama pod tekstem */
+  .hero::after {
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    backdrop-filter: blur(6px);
-    background: linear-gradient(
-      0deg,
-      var(--clr-main) 5%,
-      color-mix(in srgb, var(--clr-main) 55%, transparent) 55%,
-      color-mix(in srgb, var(--clr-main) 25%, transparent) 100%
-    );
+    background:
+      radial-gradient(60% 55% at 50% 78%, rgb(15 12 15 / 0.78), transparent 75%),
+      linear-gradient(0deg, var(--night) 0%, rgb(15 12 15 / 0.35) 40%, rgb(15 12 15 / 0.25) 70%, rgb(15 12 15 / 0.75) 100%);
   }
 
   .hero__content {
-    position: relative;
-  }
-
-  .hero__eyebrow {
-    color: var(--clr-accent);
-    font-weight: 600;
-    letter-spacing: 0.15rem;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-  }
-
-  .hero__tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-  }
-
-  .hero__tag {
-    border: 1px solid color-mix(in srgb, var(--clr-accent) 60%, transparent);
-    color: var(--clr-accent);
-    border-radius: 10rem;
-    padding: 0.25rem 0.85rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05rem;
-  }
-
-  .hero__title {
-    font-size: clamp(2.25rem, 10vw, 3.25rem);
-    line-height: 1.1;
-    margin-top: 0.75rem;
-    font-weight: 700;
-  }
-
-  .hero__title span {
-    color: var(--clr-accent);
-    font-style: italic;
+    width: min(1160px, 100% - 2.5rem);
   }
 
   .hero__logo {
-    max-width: min(28rem, 80%);
-    margin: 1rem auto 0;
+    width: min(600px, 86vw);
+    height: auto;
+    margin-inline: auto;
+    filter: drop-shadow(0 6px 30px rgb(0 0 0 / 0.85));
   }
 
-  .hero__desc {
-    margin-top: 1.25rem;
-    max-width: 40rem;
-    margin-inline: auto;
-    font-size: 1.05rem;
+  .hero__tagline {
+    margin-top: 1.3rem;
+    font: 500 clamp(1.15rem, 1.7vw, 1.45rem) / 1.4 var(--body);
+    text-wrap: balance;
+    color: var(--text);
+    text-shadow: 0 2px 20px rgb(0 0 0 / 0.95);
   }
 
   .hero__btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
     margin-top: 2rem;
   }
 
-  .hero__btn {
-    margin-inline: auto;
+  .hero__btns .btn-ghost {
+    background: rgb(15 12 15 / 0.35);
+    backdrop-filter: blur(6px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero__media__video {
+    video.hero__media {
       display: none;
     }
 
-    .hero__media__still {
+    .hero__still {
       display: block;
-    }
-  }
-
-  @media (min-width: 60rem) {
-    .hero {
-      text-align: left;
-      align-items: center;
-      min-height: 100vh;
-      padding-block: 8rem 6rem;
-    }
-
-    .hero__content {
-      max-width: 42rem;
-    }
-
-    .hero__tags {
-      justify-content: flex-start;
-    }
-
-    .hero__title {
-      font-size: clamp(3rem, 6vw, 5rem);
-    }
-
-    .hero__logo {
-      margin-inline: 0;
-    }
-
-    .hero__desc {
-      margin-inline: 0;
-    }
-
-    .hero__btns {
-      display: flex;
-      gap: 2rem;
-    }
-
-    .hero__btn {
-      margin-inline: 0;
     }
   }
 </style>
