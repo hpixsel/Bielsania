@@ -80,6 +80,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
   };
   addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("astro:page-load", onScroll);
+  onScroll();
 </script>
 
 <style>
@@ -97,7 +98,8 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     position: absolute;
     top: 0;
     left: 50%;
-    width: 320px;
+    /* szerokość rośnie razem z logo (58 px wysokości -> ~175 px szerokości) */
+    width: 390px;
     height: calc(var(--nav-h) * 2.2);
     translate: -50% 0;
     /* promień jest wyższy niż pasek, ale widać tylko część w pasku */
@@ -114,7 +116,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
   }
 
   .nav.solid {
-    background: rgb(7 9 13 / 0.88);
+    background: rgb(15 12 15 / 0.88);
     backdrop-filter: blur(10px);
     box-shadow: 0 1px 0 var(--line);
   }
@@ -177,7 +179,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
   }
 
   .nav__logo img {
-    height: 48px;
+    height: 58px;
     width: auto;
   }
 
@@ -251,7 +253,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     }
 
     .nav__logo img {
-      height: 32px;
+      height: 38px;
     }
 
     .nav__burger {
@@ -260,7 +262,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     }
 
     .nav.menu-open {
-      background: rgb(7 9 13 / 0.97);
+      background: rgb(15 12 15 / 0.97);
       backdrop-filter: blur(10px);
     }
 
@@ -289,7 +291,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
     .nav__mobile a {
       text-decoration: none;
-      font: 400 1.8rem/1 var(--head);
+      font: 600 1.6rem/1 var(--head);
       padding: 1rem 0;
       border-top: 1px solid var(--line);
       opacity: 0;

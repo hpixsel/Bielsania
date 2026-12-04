@@ -1,6 +1,7 @@
 ---
 date: 1748329600000
 name: "Digital Dragons 2025"
+team: ["janusz","kuboszek","nowak","maga"]
 location: "ICE Kraków, Polska"
 imgs: ["../events/DD1.jpg", "../events/DD2.jpg", "../events/DD3.jpg", "../events/DD4.jpg"]
 img: "../events/DD1.jpg"

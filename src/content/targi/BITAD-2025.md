@@ -1,6 +1,7 @@
 ---
 date: 1744339200000
 name: "BITAD 2025 Uniwersytet Bielsko-Bialski"
+team: ["janusz","kuboszek","nowak","maga"]
 location: "Bielsko-Biała, Polska"
 imgs: ["../events/BITAD_ROMET.jpg", "../events/bitad1.jpg", "../events/bitad2.jpg", "../events/bitad3.jpg"]
 img: "../events/BITAD_ROMET.jpg"

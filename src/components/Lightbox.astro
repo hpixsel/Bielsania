@@ -54,11 +54,17 @@
     document.addEventListener(
       "click",
       (e) => {
-        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-lightbox]");
-        if (!a) return;
+        const target = e.target as HTMLElement;
+        // <a data-lightbox="grupa"> - zdjęcie z grupy
+        // [data-lightbox-open="grupa" data-index="n"] - dowolny element otwierający grupę od n-tego zdjęcia
+        const a = target.closest<HTMLAnchorElement>("a[data-lightbox]");
+        const opener = target.closest<HTMLElement>("[data-lightbox-open]");
+        if (!a && !opener) return;
         e.preventDefault();
-        group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)];
-        idx = Math.max(0, group.indexOf(a));
+        const name = a ? a.dataset.lightbox : opener!.dataset.lightboxOpen;
+        group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${name}"]`)];
+        if (!group.length) return;
+        idx = a ? Math.max(0, group.indexOf(a)) : Math.min(group.length - 1, Number(opener!.dataset.index) || 0);
         img.dataset.state = "";
         setContent();
         dlg.showModal();

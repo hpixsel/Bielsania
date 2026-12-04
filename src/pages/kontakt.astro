@@ -7,10 +7,14 @@ import socials from "../components/socials.json";
   title="Kontakt"
   description="Skontaktuj się z Bielsania Entertainment – napisz do nas w sprawie współpracy, mediów lub pytań o nasze gry."
 >
-  <div class="wrap contact lamp">
+  <!-- ten sam nagłówek co na innych zakładkach, żeby h1 był na tej samej wysokości -->
+  <div class="page-head lamp">
+  <div class="wrap contact">
     <div class="contact__intro">
       <h1>Kontakt</h1>
       <p>Media, współpraca, targi albo po prostu pytanie o grę - napisz, odpowiemy najszybciej, jak się da.</p>
+      <a class="mail" href="mailto:info@bielsania.com">info@bielsania.com</a>
+      <p class="press">Piszesz o nas? Opisy, logo i zrzuty ekranu są w <a href="/presskit">press kicie</a>.</p>
       <div class="channels">
         <h2>Znajdziesz nas też tu</h2>
         <ul>
@@ -57,6 +61,7 @@ import socials from "../components/socials.json";
       <button class="btn-sodium" type="submit">Wyślij wiadomość</button>
     </form>
   </div>
+  </div>
 </Layout>
 
 <style>
@@ -64,7 +69,6 @@ import socials from "../components/socials.json";
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: clamp(2.5rem, 6vw, 6rem);
-    padding-top: clamp(3.5rem, 8vw, 6rem);
     align-items: start;
   }
 
@@ -73,6 +77,31 @@ import socials from "../components/socials.json";
     color: var(--text-soft);
     max-width: 26em;
     font-size: 1.08rem;
+  }
+
+  .mail {
+    display: inline-block;
+    margin-top: 1.6rem;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    font-weight: 600;
+    color: var(--sodium);
+    text-decoration: none;
+    border-bottom: 2px solid rgb(244 153 47 / 0.4);
+    padding-bottom: 0.15rem;
+  }
+
+  .mail:hover {
+    color: var(--sodium-hi);
+    border-color: var(--sodium-hi);
+  }
+
+  .press {
+    margin-top: 1.4rem;
+    color: var(--muted);
+  }
+
+  .press a {
+    color: var(--sodium);
   }
 
   .channels {

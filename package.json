@@ -7,8 +7,7 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "fonts": "node tools/fonts/turbo-liar-display.cjs public/fonts/TurboLiarDisplay.otf"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/check": "^0.8.2",
@@ -18,8 +17,6 @@
     "typescript": "^5.5.3"
   },
   "devDependencies": {
-    "opentype.js": "^2.0.0",
-    "polygon-clipping": "^0.15.7",
     "prettier": "^3.3.3",
     "prettier-plugin-astro": "^0.14.1"
   }

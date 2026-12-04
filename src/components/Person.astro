@@ -1,109 +1,124 @@
 ---
-const { body, data } = Astro.props;
+/* Karta osoby na stronie O nas - prowadzi do jej własnej strony (/zespol/<slug>) */
+const { body: rawBody, data, slug } = Astro.props;
+const body: string = rawBody ?? "";
 
-const links = [
-  { href: data.linkedin, label: "LinkedIn" },
-  { href: data.facebook, label: "Facebook" },
-  { href: data.twitter, label: "X" },
-].filter((l) => l.href);
+function excerpt(text: string, max = 170): string {
+  const t = text.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
 ---
 
-<article class="person reveal">
+<a class="person reveal" href={"/zespol/" + slug}>
   <div class="person__img">
     <img src={"/zespol/" + data.img} alt={data.name} loading="lazy" />
   </div>
   <div class="person__text">
-    <h2>{data.name}</h2>
-    <span class="nick">@{data.nickname}</span>
+    <h3>{data.name}</h3>
+    {data.nickname && <span class="nick">@{data.nickname}</span>}
     <p class="role">{data.role.join(" · ")}</p>
-    <p class="bio">{body}</p>
-    {
-      links.length > 0 && (
-        <div class="links">
-          {links.map((l) => (
-            <a class="link" href={l.href} target="_blank" rel="noopener">
-              {l.label}
-            </a>
-          ))}
-        </div>
-      )
-    }
+    {body.trim() && <p class="bio">{excerpt(body)}</p>}
+    <span class="more">Profil <span aria-hidden="true">→</span></span>
   </div>
-</article>
+</a>
 
 <style>
   .person {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(1.8rem, 5vw, 4.5rem);
-    align-items: center;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.3rem;
+    padding: 1rem;
+    border-radius: 10px;
+    background: var(--night-2);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition: border-color 0.2s;
   }
 
-  /* co druga osoba po drugiej stronie */
-  .person:nth-of-type(even) .person__img {
-    order: 2;
+  .person:hover {
+    border-color: rgb(244 153 47 / 0.5);
   }
 
-  .person:nth-of-type(even) {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  }
-
+  /* ramka stoi w miejscu, w środku powiększa się tylko zdjęcie.
+     isolation + własna warstwa, żeby zaokrąglone rogi przycinały zdjęcie też w trakcie animacji */
   .person__img {
     aspect-ratio: 4 / 5;
-    border-radius: 4px;
+    border-radius: 6px;
     overflow: hidden;
-    background: var(--night-2);
+    background: var(--night);
+    isolation: isolate;
+    transform: translateZ(0);
   }
 
   .person__img img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform: scale(1);
+    transition: transform 200ms ease;
+    will-change: transform;
   }
 
-  h2 {
-    font-size: clamp(1.8rem, 3vw, 2.4rem);
+  .person:hover .person__img img {
+    transform: scale(1.06);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .person__img img {
+      transition: none;
+    }
+  }
+
+  .person__text {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0.3rem;
+  }
+
+  h3 {
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
   }
 
   .nick {
-    display: block;
-    margin-top: 0.35rem;
+    margin-top: 0.3rem;
     color: var(--sodium);
     font-weight: 500;
+    font-size: 0.92rem;
   }
 
   .role {
-    margin-top: 1rem;
-    font: 700 0.85rem/1.4 var(--body);
-    letter-spacing: 0.04em;
+    margin-top: 0.8rem;
+    font: 700 0.78rem/1.4 var(--body);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted);
   }
 
   .bio {
-    margin-top: 1rem;
+    margin-top: 0.8rem;
     color: var(--text-soft);
-    max-width: 36em;
+    font-size: 0.93rem;
+    line-height: 1.55;
   }
 
-  .links {
-    display: flex;
-    gap: 1.4rem;
-    margin-top: 1.4rem;
+  .more {
+    margin-top: auto;
+    padding-top: 1rem;
+    color: var(--sodium);
+    font-weight: 600;
+    font-size: 0.92rem;
   }
 
-  @media (max-width: 760px) {
-    .person,
-    .person:nth-of-type(even) {
+  @media (max-width: 420px) {
+    .person {
       grid-template-columns: 1fr;
     }
 
-    .person:nth-of-type(even) .person__img {
-      order: 0;
-    }
-
     .person__img {
-      width: min(340px, 80%);
+      aspect-ratio: 4 / 3;
     }
   }
 </style>

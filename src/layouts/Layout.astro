@@ -2,6 +2,7 @@
 import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
 import Lightbox from "../components/Lightbox.astro";
+import EasterEgg from "../components/EasterEgg.astro";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
@@ -19,6 +20,10 @@ const DEFAULT_DESCRIPTION = "Bielsania Entertainment to niezależne studio gier 
 const DEFAULT_IMAGE = "/gry/tsp/TLRF2.png";
 
 const { title, description, image, noindex = false, overlayNav = false } = Astro.props;
+
+// PUBLIC_PREVIEW=1 — wersja do podglądu poza naszą domeną (np. link do pokazania):
+// bez routera przejść (zmienia adres w pasku, czego ramki podglądu nie lubią) i bez Google Ads
+const PREVIEW = import.meta.env.PUBLIC_PREVIEW === "1";
 
 const pageTitle = title ? `${title} – ${SITE_NAME}` : DEFAULT_TITLE;
 const pageDescription = description ?? DEFAULT_DESCRIPTION;
@@ -68,43 +73,62 @@ const organizationSchema = {
 
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
 
-    <link rel="preload" href="/fonts/TurboLiarDisplay.otf" as="font" type="font/otf" crossorigin />
     <!-- przejścia między podstronami bez przeładowania -->
-    <ClientRouter />
+    {!PREVIEW && <ClientRouter />}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    {
+      !PREVIEW && (
+        <>
+          <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438" />
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'AW-17965673438');
+          </script>
+        </>
+      )
+    }
   </head>
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-17965673438');
-</script>
-
   <body>
+    <a class="skip-link" href="#tresc">Przejdź do treści</a>
     <Navbar overlay={overlayNav} />
-    <main class={overlayNav ? "main" : "main main--offset"}>
+    <main id="tresc" class={overlayNav ? "main" : "main main--offset"}>
       <slot />
     </main>
     <Footer />
     <Lightbox />
+    <EasterEgg />
   </body>
 </html>
 
 <style is:global>
-  /* krój nagłówków na bazie logo Turbo Liar - generowany z tools/fonts (npm run fonts) */
-  @font-face {
-    font-family: "Turbo Liar Display";
-    src: url("/fonts/TurboLiarDisplay.otf") format("opentype");
-    font-display: swap;
+  /* link "Przejdź do treści" - widoczny tylko przy nawigacji klawiaturą */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 3000;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background: var(--sodium);
+    color: #140c03;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
   }
 
   *,
@@ -118,9 +142,9 @@ const organizationSchema = {
 
   :root {
     /* PRL-owska noc */
-    --night: #07090d;
-    --night-2: #0c0f15;
-    --asphalt: #101319;
+    --night: #0f0c0f; /* tło z brancha adamek-proposal (to samo co na obecnej stronie) */
+    --night-2: #181318;
+    --asphalt: #171217;
     --line: rgb(255 255 255 / 0.08);
     --text: #ebe5da;
     --text-soft: rgb(235 229 218 / 0.8);
@@ -135,7 +159,7 @@ const organizationSchema = {
     --cold: #9ab8e6;
     --cold-deep: #08111d;
 
-    --head: "Turbo Liar Display", sans-serif;
+    --head: "Chakra Petch", "IBM Plex Sans", sans-serif;
     --body: "IBM Plex Sans", system-ui, sans-serif;
     --nav-h: 108px; /* stała wysokość menu na desktopie */
   }
@@ -191,22 +215,22 @@ const organizationSchema = {
   h2,
   h3 {
     font-family: var(--head);
-    font-weight: 400;
-    line-height: 1.05;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
-  /* Turbo Liar ma małą wysokość x - nagłówki muszą być większe niż zwykle */
   h1 {
-    font-size: clamp(2.8rem, 6vw, 4.8rem);
+    font-size: clamp(2.4rem, 5vw, 4rem);
   }
 
   h2 {
-    font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+    font-size: clamp(2rem, 4vw, 3.1rem);
   }
 
   h3 {
-    font-size: 1.35em;
+    font-size: 1.25em;
   }
 
   .wrap {
@@ -241,80 +265,71 @@ const organizationSchema = {
     );
   }
 
-  /* główna akcja */
-  .btn-sodium {
+  /* ---------- przyciski: jeden rozmiar, jedna ramka, po najechaniu tylko rozjaśnienie ---------- */
+  .btn-sodium,
+  .btn-steam,
+  .btn-ghost {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
-    background: var(--sodium);
-    color: #140c03;
-    text-decoration: none;
-    font: 600 1rem/1 var(--body);
-    padding: 1rem 1.6rem;
-    border: 0;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.1rem;
+    padding: 0 1.5rem;
+    border: 1px solid transparent;
     border-radius: 6px;
+    font: 600 1rem/1 var(--body);
+    text-decoration: none;
     cursor: pointer;
-    box-shadow:
-      0 0 0 1px rgb(255 190 110 / 0.4),
-      0 12px 50px -10px rgb(244 153 47 / 0.55);
     transition:
       background 0.2s,
-      box-shadow 0.2s;
+      border-color 0.2s,
+      color 0.2s;
   }
 
-  .btn-sodium:hover {
-    background: var(--sodium-hi);
-    box-shadow:
-      0 0 0 1px rgb(255 190 110 / 0.6),
-      0 12px 60px -6px rgb(244 153 47 / 0.75);
-  }
-
-  /* Steam - rozpoznawalny niebieski Valve */
-  .btn-steam {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    background: linear-gradient(90deg, #06bfff, #2d73ff);
-    color: #fff;
-    text-decoration: none;
-    font: 600 1rem/1 var(--body);
-    padding: 1rem 1.6rem;
-    border-radius: 6px;
-    transition:
-      filter 0.2s,
-      box-shadow 0.25s;
-  }
-
-  /* poświata tylko po najechaniu */
-  .btn-steam:hover {
-    filter: brightness(1.1);
-    box-shadow: 0 10px 40px -10px rgb(30 140 255 / 0.6);
-  }
-
-  .btn-steam svg,
-  .btn-sodium svg {
+  .btn-sodium svg,
+  .btn-steam svg {
     width: 20px;
     height: 20px;
   }
 
+  /* główna akcja - kolor latarni sodowej */
+  .btn-sodium {
+    background: var(--sodium);
+    border-color: var(--sodium);
+    color: #140c03;
+  }
+
+  .btn-sodium:hover {
+    background: var(--sodium-hi);
+    border-color: var(--sodium-hi);
+  }
+
+  /* Steam - w kolorach sklepu Steam (granat #1b2838, akcent #66c0f4) */
+  .btn-steam {
+    background: #1b2838;
+    border-color: #2a475e;
+    color: #fff;
+  }
+
+  .btn-steam svg {
+    color: #66c0f4;
+  }
+
+  .btn-steam:hover {
+    background: #2a475e;
+    border-color: #66c0f4;
+  }
+
+  /* drugorzędna akcja - obrys */
   .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
+    background: transparent;
+    border-color: rgb(255 255 255 / 0.22);
     color: var(--text);
-    text-decoration: none;
-    font: 500 1rem/1 var(--body);
-    padding: 1rem 1.4rem;
-    border-radius: 6px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    transition:
-      border-color 0.2s,
-      background 0.2s;
   }
 
   .btn-ghost:hover {
-    border-color: rgb(255 255 255 / 0.5);
-    background: rgb(255 255 255 / 0.04);
+    border-color: rgb(255 255 255 / 0.55);
+    background: rgb(255 255 255 / 0.05);
   }
 
   /* link tekstowy w kolorze latarni */

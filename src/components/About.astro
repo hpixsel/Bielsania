@@ -3,13 +3,19 @@
     <div class="about__photo">
       <img src="/img/panel.webp" alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar" loading="lazy" width="770" height="450" />
     </div>
-    <div>
+    <div class="about__text">
       <h2>Bielsania</h2>
-      <p>
-        Niezależne studio z Bielska-Białej. Zaczęło się w technikum, od pomysłu na grę, która pokaże polskie
+      <p class="lead">
+        Niezależne studio gier z Bielska-Białej. Wszystko zaczęło się w technikum, od wizji gry, która pokaże polskie
         realia w cyfrowym świecie.
       </p>
-      <a class="link" href="/zespol">Poznaj zespół</a>
+      <p>
+        Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI wieku. Dzięki nim możemy przekazać to, na
+        czym zależy nam najbardziej - klimat. Długa praca i nauka zaczęły przynosić efekty, a my dostaliśmy szansę, żeby
+        pokazać Wam coś, co pobudzi wyobraźnię i skłoni do refleksji.
+      </p>
+
+      <a class="btn-ghost" href="/zespol">Poznaj nas</a>
     </div>
   </div>
 </section>
@@ -17,20 +23,20 @@
 <style>
   .about {
     --lamp-x: 25%;
-    padding-block: clamp(2.5rem, 5vw, 4rem);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .about__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
 
   .about__photo {
-    border-radius: 4px;
+    border-radius: 6px;
     overflow: hidden;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
   }
 
   .about__photo img {
@@ -39,14 +45,26 @@
     object-fit: cover;
   }
 
-  p {
-    color: var(--text-soft);
-    margin-block: 1.2rem 1.6rem;
+  .about__text {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
   }
+
+  .lead {
+    font-size: 1.15rem;
+    color: var(--text);
+  }
+
+  .about__text > p:not(.lead) {
+    color: var(--text-soft);
+  }
+
 
   @media (max-width: 860px) {
     .about__grid {
       grid-template-columns: 1fr;
     }
   }
+
 </style>

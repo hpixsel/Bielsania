@@ -1,50 +1,97 @@
 ---
-/* Jeden wiersz napisów końcowych: role po lewej, osoba po prawej */
-const { name, nickname, role } = Astro.props;
+/*
+ * Jeden wiersz napisów końcowych na stronie gry: role po lewej, osoba ze zdjęciem po prawej.
+ * Jeśli osoba ma swoją stronę w zespole (slug), cały wiersz do niej prowadzi.
+ */
+const { name, nickname, role, img, slug } = Astro.props;
+const Tag = slug ? "a" : "div";
 ---
 
-<div class="credit">
-  <dt>{role.join(" · ")}</dt>
-  <dd>
-    {name}
-    <span>@{nickname}</span>
-  </dd>
-</div>
+<Tag class:list={["credit", { "credit--link": slug }]} href={slug ? "/zespol/" + slug : undefined}>
+  <span class="roles">{role.join(" · ")}</span>
+  <span class="person">
+    {img && <img src={"/zespol/" + img} alt="" loading="lazy" width="56" height="56" />}
+    <span class="who">
+      {name}
+      <small>@{nickname}</small>
+    </span>
+    {slug && <span class="arrow" aria-hidden="true">→</span>}
+  </span>
+</Tag>
 
 <style>
   .credit {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
-    padding-block: 0.9rem;
+    align-items: center;
+    padding: 0.8rem 0.6rem;
     border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.2s;
   }
 
-  dt {
+  .credit--link:hover {
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  .roles {
     text-align: right;
     color: var(--muted);
     font-size: 0.92rem;
-    padding-top: 0.2rem;
   }
 
-  dd {
-    font: 400 1.7rem/1.15 var(--head);
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
   }
 
-  span {
+  img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+
+  .who {
+    font: 600 1.3rem/1.2 var(--head);
+  }
+
+  small {
     display: block;
     font: 400 0.85rem/1.4 var(--body);
     color: var(--sodium);
     margin-top: 0.15rem;
   }
 
+  .arrow {
+    margin-left: auto;
+    color: var(--sodium);
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      translate 0.2s;
+  }
+
+  .credit--link:hover .arrow {
+    opacity: 1;
+    translate: 4px 0;
+  }
+
+  .credit--link:hover .who {
+    color: var(--sodium-hi);
+  }
+
   @media (max-width: 600px) {
     .credit {
       grid-template-columns: 1fr;
-      gap: 0.3rem;
+      gap: 0.5rem;
     }
 
-    dt {
+    .roles {
       text-align: left;
     }
   }

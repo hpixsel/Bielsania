@@ -47,12 +47,12 @@ const { warm, cold, video } = Astro.props;
       const update = () => {
         ticking = false;
         const r = sec.getBoundingClientRect();
-        // Przejście rozłożone na cały przejazd sekcji przez ekran:
-        // start - góra sekcji wchodzi od dołu, koniec - dół sekcji dochodzi do 15% od góry.
+        // Przejście liczone od środka sekcji: zaczyna się, gdy sekcja tylko wjeżdża od dołu
+        // (środek na 120% wysokości ekranu), kończy, gdy środek dojdzie do 45%.
+        // Połowa przejścia wypada, gdy góra sekcji jest mniej więcej w połowie ekranu.
         // Liniowo, żeby środek nie przyspieszał.
-        const start = innerHeight;
-        const end = innerHeight * 0.15 - r.height;
-        const t = reduced ? 1 : clamp((start - r.top) / (start - end));
+        const center = (r.top + r.height / 2) / innerHeight;
+        const t = reduced ? 1 : clamp((1.2 - center) / 0.75);
         sec.style.setProperty("--t", t.toFixed(3));
         if (video && video.duration) video.currentTime = t * (video.duration - 0.05);
       };

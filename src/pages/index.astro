@@ -4,8 +4,8 @@ import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
 import Story from "../components/Story.astro";
 import Shortcut from "../components/Shortcut.astro";
-import Route from "../components/Route.astro";
 import About from "../components/About.astro";
+import Cta from "../components/Cta.astro";
 import Socials from "../components/Socials.astro";
 
 const flagship = (await getCollection("games"))
@@ -36,7 +36,7 @@ const videoGameSchema = {
   <Hero game={flagship} />
   <Story game={flagship} shots={warmShots} />
   <Shortcut warm={warmShots[1]} cold={coldShot} />
-  <Route />
+  <Cta game={flagship} />
   <About />
   <Socials />
 </Layout>

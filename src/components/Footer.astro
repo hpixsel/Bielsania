@@ -3,39 +3,62 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="footer-wrap">
-  <div class="wrap footer">
-    <nav aria-label="Stopka">
-      <a href="/zespol">O nas</a>
-      <a href="/gry">Gry</a>
-      <a href="/targi">Targi</a>
-      <a href="/kontakt">Kontakt</a>
-    </nav>
-    <span>© {year} Bielsania. Wszelkie prawa zastrzeżone.</span>
-    <span class="credit">Stronę wykonał <a href="https://adamusdev.pl" target="_blank" rel="noopener">AdamusDEV</a></span>
+  <div class="wrap">
+    <div class="footer">
+      <nav aria-label="Stopka">
+        <a href="/zespol">O nas</a>
+        <a href="/gry">Gry</a>
+        <a href="/targi">Targi</a>
+        <a href="/kontakt">Kontakt</a>
+        <a href="/presskit">Press kit</a>
+      </nav>
+      <span class="copy">© {year} Bielsania. Wszelkie prawa zastrzeżone.</span>
+      <span class="end">
+        <span>
+          Stronę wykonali <a href="https://adamusdev.pl" target="_blank" rel="noopener">AdamusDEV</a> i
+          <a href="/zespol/janusz">yanushevitz</a>
+        </span>
+        <a class="top" href="#">Na start <span aria-hidden="true">↑</span></a>
+      </span>
+    </div>
   </div>
+  <!-- linia mety na samym dole strony (pomysł z brancha adamek-proposal) -->
+  <div class="flag" aria-hidden="true"></div>
 </footer>
 
 <style>
   .footer-wrap {
-    padding-block: clamp(4rem, 8vw, 6rem) 2rem;
+    padding-top: clamp(4rem, 8vw, 6rem);
   }
 
   .footer {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 1rem 2rem;
     background: var(--night-2);
     border-radius: 10px;
     padding: 1.3rem 2rem;
+    /* odstęp od linii mety */
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
     font-size: 0.82rem;
     color: var(--muted);
   }
 
+  /* szachownica mety - na całą szerokość, koniec strony */
+  .flag {
+    height: 14px;
+    background: repeating-conic-gradient(var(--text) 0 25%, var(--night-2) 0 50%) 0 0 / 14px 14px;
+  }
+
   nav {
     display: flex;
-    gap: 1.4rem;
-    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    white-space: nowrap;
+  }
+
+  .copy {
+    text-align: center;
   }
 
   a {
@@ -48,18 +71,36 @@ const year = new Date().getFullYear();
     color: var(--text);
   }
 
-  .credit {
-    justify-self: end;
+  .end {
+    display: flex;
+    gap: 1.4rem;
+    align-items: center;
+    white-space: nowrap;
   }
 
-  @media (max-width: 860px) {
+  .top {
+    color: var(--sodium);
+    font-weight: 600;
+  }
+
+  .top:hover {
+    color: var(--sodium-hi);
+  }
+
+  @media (max-width: 1100px) {
     .footer {
       grid-template-columns: 1fr;
       padding: 1.5rem;
     }
 
-    .credit {
-      justify-self: start;
+    nav,
+    .end {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .copy {
+      text-align: left;
     }
   }
 </style>

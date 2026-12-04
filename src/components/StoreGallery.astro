@@ -1,0 +1,154 @@
+---
+/*
+ * Galeria jak na stronie gry na Steamie: duży podgląd + pasek miniaturek.
+ * Miniaturka zmienia podgląd, kliknięcie w podgląd otwiera lightbox od tego zdjęcia.
+ */
+interface Props {
+  imgs: string[];
+  title: string;
+}
+const { imgs, title } = Astro.props;
+const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
+---
+
+<div class="sg" data-store-gallery>
+  <button class="sg__main" data-lightbox-open="game" data-index="0" aria-label="Powiększ zdjęcie">
+    <img src={imgs[0]} alt={alt(0)} width="1920" height="1080" />
+  </button>
+
+  <div class="sg__thumbs" role="tablist" aria-label="Zrzuty ekranu">
+    {
+      imgs.map((src, i) => (
+        <button
+          class="sg__thumb"
+          role="tab"
+          aria-selected={i === 0 ? "true" : "false"}
+          data-src={src}
+          data-index={i}
+          aria-label={alt(i)}
+        >
+          <img src={src} alt="" loading="lazy" />
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- źródło zdjęć dla lightboxa -->
+  <div hidden>
+    {
+      imgs.map((src, i) => (
+        <a href={src} data-lightbox="game">
+          <img src={src} alt={alt(i)} loading="lazy" />
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { onPage } from "../utils/page";
+
+  onPage((signal) => {
+    document.querySelectorAll<HTMLElement>("[data-store-gallery]").forEach((g) => {
+      const main = g.querySelector<HTMLButtonElement>(".sg__main")!;
+      const mainImg = main.querySelector("img")!;
+      const thumbs = [...g.querySelectorAll<HTMLButtonElement>(".sg__thumb")];
+
+      const select = (t: HTMLButtonElement) => {
+        if (t.getAttribute("aria-selected") === "true") return;
+        thumbs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+        main.dataset.index = t.dataset.index;
+        mainImg.style.opacity = "0";
+        setTimeout(() => {
+          mainImg.src = t.dataset.src!;
+          mainImg.alt = t.getAttribute("aria-label") ?? "";
+          const show = () => (mainImg.style.opacity = "1");
+          if (mainImg.complete) show();
+          else mainImg.addEventListener("load", show, { once: true });
+        }, 160);
+        t.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      };
+
+      thumbs.forEach((t) => t.addEventListener("click", () => select(t), { signal }));
+      g.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          const cur = thumbs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+          const next = thumbs[(cur + (e.key === "ArrowRight" ? 1 : -1) + thumbs.length) % thumbs.length];
+          select(next);
+          next.focus();
+        },
+        { signal },
+      );
+    });
+  });
+</script>
+
+<style>
+  .sg__main {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: #000;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 4px;
+    cursor: zoom-in;
+  }
+
+  .sg__main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.18s ease;
+  }
+
+  .sg__thumbs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  }
+
+  .sg__thumb {
+    flex: 0 0 clamp(96px, 18%, 150px);
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+    opacity: 0.55;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+
+  .sg__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sg__thumb:hover {
+    opacity: 0.85;
+  }
+
+  .sg__thumb[aria-selected="true"] {
+    opacity: 1;
+    border-color: var(--sodium);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sg__main img,
+    .sg__thumb {
+      transition: none;
+    }
+  }
+</style>

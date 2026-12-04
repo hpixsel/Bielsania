@@ -1,5 +1,6 @@
 ---
 import Layout from "./Layout.astro";
+import Crew from "../components/Crew.astro";
 import { romanMonthYear, targImg, targThumb } from "../utils/date";
 
 const { frontmatter } = Astro.props;
@@ -55,6 +56,15 @@ const eventSchema = {
     </div>
 
     {
+      frontmatter.team?.length > 0 && (
+        <section class="crew reveal">
+          <h2>Na miejscu</h2>
+          <Crew slugs={frontmatter.team} />
+        </section>
+      )
+    }
+
+    {
       galleryImgs.length > 0 && (
         <div class="photos reveal">
           {galleryImgs.map((img, i) => (
@@ -99,6 +109,15 @@ const eventSchema = {
 
   .prose {
     font-size: 1.06rem;
+  }
+
+  .crew {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .crew h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+    margin-bottom: 1.1rem;
   }
 
   .photos {

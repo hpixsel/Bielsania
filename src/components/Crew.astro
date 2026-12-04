@@ -1,0 +1,113 @@
+---
+/*
+ * Kto był na targach. `slugs` to nazwy plików z src/content/team (np. "janusz").
+ * variant="stack" - małe nakładające się zdjęcia (karta na liście targów)
+ * variant="list"  - zdjęcia z imionami, każde prowadzi do profilu (strona wydarzenia)
+ */
+import { getCollection } from "astro:content";
+
+interface Props {
+  slugs?: string[];
+  variant?: "stack" | "list";
+}
+const { slugs = [], variant = "list" } = Astro.props;
+
+const team = await getCollection("team");
+const people = slugs.map((s) => team.find((t) => t.slug === s)).filter((p) => p !== undefined);
+---
+
+{
+  people.length > 0 &&
+    (variant === "stack" ? (
+      <div class="stack" aria-label={"Na miejscu: " + people.map((p) => p.data.name).join(", ")}>
+        {people.map((p) => (
+          <a href={"/zespol/" + p.slug} title={p.data.name}>
+            <img src={"/zespol/" + p.data.img} alt={p.data.name} loading="lazy" width="36" height="36" />
+          </a>
+        ))}
+      </div>
+    ) : (
+      <ul class="list">
+        {people.map((p) => (
+          <li>
+            <a href={"/zespol/" + p.slug}>
+              <img src={"/zespol/" + p.data.img} alt="" loading="lazy" width="48" height="48" />
+              <span>
+                <b>{p.data.name}</b>
+                {p.data.nickname && <small>@{p.data.nickname}</small>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ))
+}
+
+<style>
+  /* nakładające się kółka */
+  .stack {
+    display: flex;
+    padding-left: 8px;
+  }
+
+  .stack a {
+    margin-left: -8px;
+    border-radius: 50%;
+    border: 2px solid var(--night-2);
+    transition: translate 0.2s;
+  }
+
+  .stack a:hover {
+    translate: 0 -3px;
+    z-index: 1;
+  }
+
+  .stack img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* lista z imionami */
+  .list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .list a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+    border-radius: 4px;
+    background: var(--night-2);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .list a:hover {
+    border-color: rgb(244 153 47 / 0.5);
+  }
+
+  .list img {
+    width: 48px;
+    height: 48px;
+    border-radius: 2px;
+    object-fit: cover;
+  }
+
+  .list b {
+    display: block;
+    font: 600 1rem/1.2 var(--head);
+  }
+
+  .list small {
+    color: var(--sodium);
+    font-size: 0.82rem;
+  }
+</style>

@@ -7,6 +7,7 @@ steam: "https://store.steampowered.com/app/3633880/Turbo_Liar_Rust__Fast/"
 gamejolt: ""
 logo: "/tsp/logo.png"
 poster: "/tsp/jozek.webp"
+video: "/hero.webm"
 imgs: ["/tsp/TLRF1.webp", "/tsp/TLRF2.webp", "/tsp/2.webp", "/tsp/3.webp", "/tsp/1.webp"]
 team:
   [
@@ -38,6 +39,13 @@ team:
       nickname: szeregowypalec,
       role: ["Art director, Graphic designer"],
       desc: "Z zawodu jestem grafikiem projektowym lecz od zawsze ciągnęło mnie w świat gier, studiuje projektowanie gier komputerowych. Głównie tworze prace w klimatach około wojennych i post apo, a hobbystycznie interesuje się motoryzacją i kolarstwem górskim. Chciałbym by ta gra miała jak najlepszy klimat PRL-u.",
+    },
+    {
+      img: 5.jpg,
+      name: Joachim Rakus,
+      nickname: tetmayer,
+      role: ["Grafik 3D", "Developer", "Kreator automatyzacji"],
+      desc: "",
     },
   ]
 ---

@@ -1,12 +1,24 @@
 ---
 import socials from "./socials.json";
-const { heading = "Nasze social media" } = Astro.props;
+const { heading = "Kontakt" } = Astro.props;
+const EMAIL = "info@bielsania.com";
 ---
 
-<section class="social lamp" id="social">
-  <div class="wrap reveal">
-    {heading && <h2>{heading}</h2>}
-    <div class="tiles">
+<section class="social lamp" id="kontakt">
+  <div class="wrap social__grid reveal">
+    <div class="social__text">
+      {heading && <h2>{heading}</h2>}
+      <a class="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <p class="mail-note">Media, współpraca, targi albo pytanie o grę.</p>
+      <p class="support">
+        Chcesz nas wesprzeć?
+        <a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">
+          <img src="/svgs/patronite.svg" alt="" width="19" height="24" />Patronite
+        </a>
+      </p>
+    </div>
+
+    <div class="tiles" aria-label="Nasze social media">
       {
         socials.socials.map((s) => (
           <a href={s.link} target="_blank" rel="noopener">
@@ -15,34 +27,57 @@ const { heading = "Nasze social media" } = Astro.props;
         ))
       }
     </div>
-    <p class="support">
-      Chcesz nas wesprzeć?
-      <a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">
-        <img src="/svgs/patronite.svg" alt="" width="19" height="24" />Patronite
-      </a>
-    </p>
   </div>
 </section>
 
 <style>
   .social {
-    padding-block: clamp(4rem, 8vw, 6rem) 0;
-    text-align: center;
+    padding-block: clamp(2rem, 4vw, 3rem) 0;
   }
 
-  h2 {
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
+  .social__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .social__text {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
+  .mail {
+    display: inline-block;
+    font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+    font-weight: 600;
+    color: var(--sodium);
+    text-decoration: none;
+    border-bottom: 2px solid rgb(244 153 47 / 0.4);
+    padding-bottom: 0.15rem;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .mail:hover {
+    color: var(--sodium-hi);
+    border-color: var(--sodium-hi);
+  }
+
+  .mail-note {
+    color: var(--muted);
   }
 
   .tiles {
     display: flex;
-    justify-content: center;
-    gap: clamp(0.6rem, 2vw, 1.4rem);
-    margin-top: 2.2rem;
+    justify-content: flex-end;
+    gap: clamp(0.5rem, 1.6vw, 1.2rem);
   }
 
   .tiles a {
-    width: clamp(58px, 11vw, 112px);
+    width: clamp(56px, 9vw, 104px);
     filter: grayscale(1) brightness(0.85);
     transition:
       filter 0.25s,
@@ -56,7 +91,7 @@ const { heading = "Nasze social media" } = Astro.props;
   }
 
   .support {
-    margin-top: 2rem;
+    margin-top: 0.6rem;
     color: var(--muted);
     font-size: 0.92rem;
   }
@@ -79,5 +114,15 @@ const { heading = "Nasze social media" } = Astro.props;
 
   .support a:hover {
     color: var(--sodium-hi);
+  }
+
+  @media (max-width: 860px) {
+    .social__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tiles {
+      justify-content: flex-start;
+    }
   }
 </style>

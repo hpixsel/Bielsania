@@ -11,6 +11,8 @@ const gamesCollection = defineCollection({
     gamejolt: z.string().optional(),
     logo: z.string().optional(),
     poster: z.string().optional(),
+    /** wideo z rozgrywki na stronie gry (ścieżka od korzenia, np. "/hero.webm") */
+    video: z.string().optional(),
     imgs: z.array(z.string()),
     team: z.array(z.object({
       img: z.string(),
@@ -27,7 +29,7 @@ const teamCollection = defineCollection({
   schema: z.object({
     img: z.string(),
     name: z.string(),
-    nickname: z.string(),
+    nickname: z.string().optional(),
     role: z.array(z.string()),
     linkedin: z.string().optional(),
     facebook: z.string().optional(),
@@ -54,7 +56,9 @@ const targiCollection = defineCollection({
     location: z.string(),
     img: z.string().optional(),
     imgs: z.array(z.string()).optional(),
-    link: z.string().optional()
+    link: z.string().optional(),
+    /** kto był na stoisku - nazwy plików z src/content/team (np. "janusz") */
+    team: z.array(z.string()).optional(),
   })
 })
 

@@ -1,6 +1,6 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Person from "../components/Person.astro";
+import Layout from "../../layouts/Layout.astro";
+import Person from "../../components/Person.astro";
 import { getCollection } from "astro:content";
 
 const team = (await getCollection("team")).sort((a, b) => a.data.name.localeCompare(b.data.name));
@@ -32,18 +32,19 @@ const team = (await getCollection("team")).sort((a, b) => a.data.name.localeComp
     <div class="wrap">
       <h2 class="reveal">Zespół</h2>
       <div class="team__list">
-        {team.map((p) => <Person body={p.body} data={p.data} />)}
+        {team.map((p) => <Person body={p.body} data={p.data} slug={p.slug} />)}
       </div>
     </div>
   </section>
 </Layout>
 
 <style>
+  /* h1 na tej samej wysokości co na innych podstronach - kolumny wyrównane do góry */
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
+    align-items: start;
   }
 
   .intro img {
@@ -54,17 +55,24 @@ const team = (await getCollection("team")).sort((a, b) => a.data.name.localeComp
   }
 
   .team {
-    padding-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(1rem, 3vw, 2rem);
   }
 
   .team__list {
     display: grid;
-    gap: clamp(4rem, 8vw, 6.5rem);
-    margin-top: 3rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.2rem, 2.5vw, 2rem);
+    margin-top: 2rem;
   }
 
   @media (max-width: 860px) {
     .intro {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .team__list {
       grid-template-columns: 1fr;
     }
   }

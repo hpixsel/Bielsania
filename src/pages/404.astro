@@ -1,0 +1,102 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<!-- pomysł i teksty z brancha adamek-proposal -->
+<Layout title="Nie znaleziono strony" noindex>
+  <div class="wrap nf lamp">
+    <p class="nf__code" aria-hidden="true">4<span>0</span>4</p>
+    <h1>Zjechaliśmy z trasy</h1>
+    <p class="nf__desc">
+      Dziadek Józek przysięga, że ta strona jeszcze przed chwilą tu była. Ale wiesz, jak to jest z jego opowieściami…
+    </p>
+    <div class="nf__road" aria-hidden="true"></div>
+    <div class="nf__btns">
+      <a class="btn-sodium" href="/">Wracamy na główną</a>
+      <a class="btn-ghost" href="/gry">Zobacz nasze gry</a>
+    </div>
+    <p class="nf__hint">Psst… spróbuj wpisać na klawiaturze <kbd>maluch</kbd>.</p>
+  </div>
+</Layout>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+
+  .nf__code {
+    font: 700 clamp(7rem, 26vw, 14rem) / 1 var(--head);
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .nf__code span {
+    color: var(--sodium);
+    text-shadow: 0 0 60px rgb(244 153 47 / 0.45);
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+  }
+
+  .nf__desc {
+    margin-top: 1.1rem;
+    max-width: 32rem;
+    color: var(--text-soft);
+  }
+
+  /* przerywana linia drogi, która "jedzie" */
+  .nf__road {
+    margin-top: 2.5rem;
+    width: min(32rem, 100%);
+    height: 6px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, rgb(244 153 47 / 0.6) 0 2rem, transparent 2rem 3.5rem);
+    animation: nf-road 0.6s linear 8;
+  }
+
+  .nf__btns {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .nf__hint {
+    margin-top: 3rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .nf__hint kbd {
+    font-family: inherit;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.25rem;
+  }
+
+  /* bez fizycznej klawiatury nie da się tego wpisać */
+  @media (hover: none) {
+    .nf__hint {
+      display: none;
+    }
+  }
+
+  @keyframes nf-road {
+    to {
+      background-position: -3.5rem 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf__road {
+      animation: none;
+    }
+  }
+</style>
