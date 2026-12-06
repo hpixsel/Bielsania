@@ -1,34 +1,55 @@
-<!-- Easter egg z brancha adamek-proposal: wpisz "maluch" (albo kod Konami), a przez ekran przejedzie maluch -->
 <div class="maluch" aria-hidden="true">
   <svg viewBox="0 0 120 60" width="120" height="60">
-    <!-- smuga świateł -->
-    <path d="M112 30 L180 22 L180 42 L112 36 Z" fill="url(#maluch-light)" />
-    <path d="M10 40 L14 24 Q16 18 24 18 L38 18 L48 6 Q50 4 54 4 L84 4 Q90 4 92 10 L98 24 L108 26 Q114 28 114 34 L114 42 L10 42 Z" fill="#c8372d" />
-    <path d="M52 9 L84 9 Q87 9 88 12 L92 23 L44 23 Z" fill="#9ab8e6" opacity="0.85" />
-    <rect x="66" y="9" width="3" height="14" fill="#c8372d" />
-    <rect x="12" y="33" width="102" height="3" fill="#8f2219" />
-    <rect x="104" y="29" width="8" height="5" rx="1" fill="#ffb14e" />
-    <circle cx="32" cy="44" r="9" fill="#0f0c0f" /><circle cx="32" cy="44" r="4" fill="#8d8f96" />
-    <circle cx="92" cy="44" r="9" fill="#0f0c0f" /><circle cx="92" cy="44" r="4" fill="#8d8f96" />
+    <path d="M112 30 L180 22 L180 42 L112 36 Z" fill="url(#maluch-light)"
+    ></path>
+    <path
+      d="M10 40 L14 24 Q16 18 24 18 L38 18 L48 6 Q50 4 54 4 L84 4 Q90 4 92 10 L98 24 L108 26 Q114 28 114 34 L114 42 L10 42 Z"
+      fill="#c8372d"></path>
+    <path
+      d="M52 9 L84 9 Q87 9 88 12 L92 23 L44 23 Z"
+      fill="#9ab8e6"
+      opacity="0.85"></path>
+    <rect x="66" y="9" width="3" height="14" fill="#c8372d"></rect>
+    <rect x="12" y="33" width="102" height="3" fill="#8f2219"></rect>
+    <rect x="104" y="29" width="8" height="5" rx="1" fill="#ffb14e"></rect>
+    <circle cx="32" cy="44" r="9" fill="#0f0c0f"></circle><circle
+      cx="32"
+      cy="44"
+      r="4"
+      fill="#8d8f96"></circle>
+    <circle cx="92" cy="44" r="9" fill="#0f0c0f"></circle><circle
+      cx="92"
+      cy="44"
+      r="4"
+      fill="#8d8f96"></circle>
     <defs>
       <linearGradient id="maluch-light" x1="0" x2="1">
-        <stop offset="0" stop-color="#ffb14e" stop-opacity="0.55" />
-        <stop offset="1" stop-color="#ffb14e" stop-opacity="0" />
+        <stop offset="0" stop-color="#ffb14e" stop-opacity="0.55"></stop>
+        <stop offset="1" stop-color="#ffb14e" stop-opacity="0"></stop>
       </linearGradient>
     </defs>
   </svg>
 </div>
 
 <script>
-  // Wpisz "maluch" albo kod Konami w dowolnym miejscu strony.
   const secrets = [
     ["m", "a", "l", "u", "c", "h"],
-    ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"],
+    [
+      "arrowup",
+      "arrowup",
+      "arrowdown",
+      "arrowdown",
+      "arrowleft",
+      "arrowright",
+      "arrowleft",
+      "arrowright",
+      "b",
+      "a",
+    ],
   ];
   let typed: string[] = [];
   let lastKey = 0;
 
-  // klakson malucha: dwa krótkie, kwadratowe "biip"
   const honk = () => {
     try {
       const ctx = new AudioContext();
@@ -43,9 +64,7 @@
         osc.stop(ctx.currentTime + t + 0.18);
       });
       setTimeout(() => ctx.close(), 800);
-    } catch {
-      // brak dźwięku - maluch i tak pojedzie
-    }
+    } catch {}
   };
 
   document.addEventListener("keydown", (e) => {
@@ -54,18 +73,22 @@
       typed = [];
       return;
     }
-    // wolne albo rozrzucone wpisywanie (np. dyktowanie) nie odpala jajka
     if (e.timeStamp - lastKey > 1500) typed = [];
     lastKey = e.timeStamp;
     typed = [...typed, (e.key ?? "").toLowerCase()].slice(-10);
-    const hit = secrets.some((code) => typed.slice(-code.length).join() === code.join());
-    // element szukamy za każdym razem - po przejściu bez przeładowania strona jest podmieniona
+    const hit = secrets.some(
+      (code) => typed.slice(-code.length).join() === code.join(),
+    );
     const car = document.querySelector<HTMLElement>(".maluch");
     if (!hit || !car || car.classList.contains("maluch--go")) return;
     typed = [];
     honk();
     car.classList.add("maluch--go");
-    car.addEventListener("animationend", () => car.classList.remove("maluch--go"), { once: true });
+    car.addEventListener(
+      "animationend",
+      () => car.classList.remove("maluch--go"),
+      { once: true },
+    );
   });
 </script>
 

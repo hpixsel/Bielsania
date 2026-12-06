@@ -1,21 +1,36 @@
 ---
-/*
- * Jeden wiersz napisów końcowych na stronie gry: role po lewej, osoba ze zdjęciem po prawej.
- * Jeśli osoba ma swoją stronę w zespole (slug), cały wiersz do niej prowadzi.
- */
 const { name, nickname, role, img, slug } = Astro.props;
 const Tag = slug ? "a" : "div";
 ---
 
-<Tag class:list={["credit", { "credit--link": slug }]} href={slug ? "/zespol/" + slug : undefined}>
+<Tag
+  class:list={["credit", { "credit--link": slug }]}
+  href={slug ? "/zespol/" + slug : undefined}
+>
   <span class="roles">{role.join(" · ")}</span>
   <span class="person">
-    {img && <img src={"/zespol/" + img} alt="" loading="lazy" width="56" height="56" />}
+    {
+      img && (
+        <img
+          src={"/zespol/" + img}
+          alt=""
+          loading="lazy"
+          width="56"
+          height="56"
+        />
+      )
+    }
     <span class="who">
       {name}
       <small>@{nickname}</small>
     </span>
-    {slug && <span class="arrow" aria-hidden="true">→</span>}
+    {
+      slug && (
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
+      )
+    }
   </span>
 </Tag>
 

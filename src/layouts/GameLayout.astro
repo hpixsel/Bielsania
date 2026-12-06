@@ -8,12 +8,13 @@ import { romanMonthYear, targThumb } from "../utils/date";
 
 const { frontmatter } = Astro.props;
 const video: string | undefined = frontmatter.video;
-// pierwsze ~5 s filmu to plansza z logo - w tle banera zaczynamy od rozgrywki
 const INTRO_SKIP = 6;
-// ostatnie targi, na których można było zagrać
-const events = (await getCollection("targi")).sort((a, b) => b.data.date - a.data.date).slice(0, 3);
-// twórcy -> ich strony w zespole (dopasowanie po imieniu i nazwisku)
-const teamSlugs = new Map((await getCollection("team")).map((t) => [t.data.name, t.slug]));
+const events = (await getCollection("targi"))
+  .sort((a, b) => b.data.date - a.data.date)
+  .slice(0, 3);
+const teamSlugs = new Map(
+  (await getCollection("team")).map((t) => [t.data.name, t.slug]),
+);
 
 const imgs: string[] = frontmatter.imgs.map((i: string) => "/gry" + i);
 const gameImage = imgs[0];
@@ -33,15 +34,23 @@ const videoGameSchema = {
 };
 ---
 
-<Layout title={frontmatter.title} description={frontmatter.description} image={gameImage} overlayNav>
-  <script type="application/ld+json" set:html={JSON.stringify(videoGameSchema)} />
+<Layout
+  title={frontmatter.title}
+  description={frontmatter.description}
+  image={gameImage}
+  overlayNav
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(videoGameSchema)}
+  />
 
   <section class="banner">
-    <img class="banner__bg" src={gameImage} alt="" />
+    <img class="banner-bg" src={gameImage} alt="" />
     {
       video && (
         <video
-          class="banner__bg banner__video"
+          class="banner-bg banner-video"
           src={`${video}#t=${INTRO_SKIP}`}
           poster={gameImage}
           data-skip={INTRO_SKIP}
@@ -52,22 +61,44 @@ const videoGameSchema = {
         />
       )
     }
-    <div class="wrap banner__content">
+    <div class="wrap banner-content">
       <h1>
-        {logo ? <img class="banner__logo" src={logo} alt={frontmatter.title} width="1400" height="375" /> : frontmatter.title}
+        {
+          logo ? (
+            <img
+              class="banner-logo"
+              src={logo}
+              alt={frontmatter.title}
+              width="1400"
+              height="375"
+            />
+          ) : (
+            frontmatter.title
+          )
+        }
       </h1>
       {frontmatter.description && <p>{frontmatter.description}</p>}
-      <div class="banner__btns">
+      <div class="banner-btns">
         {
           frontmatter.steam && (
-            <a class="btn-steam" href={frontmatter.steam} target="_blank" rel="noopener">
+            <a
+              class="btn-steam"
+              href={frontmatter.steam}
+              target="_blank"
+              rel="noopener"
+            >
               <Steam /> Dodaj do listy życzeń
             </a>
           )
         }
         {
           frontmatter.gamejolt && (
-            <a class="btn-ghost" href={frontmatter.gamejolt} target="_blank" rel="noopener">
+            <a
+              class="btn-ghost"
+              href={frontmatter.gamejolt}
+              target="_blank"
+              rel="noopener"
+            >
               Game Jolt
             </a>
           )
@@ -76,18 +107,17 @@ const videoGameSchema = {
     </div>
   </section>
 
-  <!-- sekcja pod banerem jak strona gry na Steamie: galeria po lewej, opis po prawej -->
   <section class="store" style={`--backdrop: url("${gameImage}")`}>
     <div class="wrap">
-      <div class="store__grid">
+      <div class="store-grid">
         <StoreGallery imgs={imgs} title={frontmatter.title} />
 
-        <aside class="store__info">
+        <aside class="store-info">
           <h2>O grze</h2>
-          <div class="prose store__desc">
+          <div class="prose store-desc">
             <slot />
           </div>
-          <dl class="store__meta">
+          <dl class="store-meta">
             <div>
               <dt>Status</dt>
               <dd>{frontmatter.inDevelopment ? "W produkcji" : "Dostępna"}</dd>
@@ -111,8 +141,14 @@ const videoGameSchema = {
       <section class="gameplay lamp">
         <div class="wrap">
           <h2 class="reveal">Z rozgrywki</h2>
-          <div class="gameplay__player reveal">
-            <video src={video} poster={gameImage} controls preload="metadata" playsinline />
+          <div class="gameplay-player reveal">
+            <video
+              src={video}
+              poster={gameImage}
+              controls
+              preload="metadata"
+              playsinline
+            />
           </div>
         </div>
       </section>
@@ -123,15 +159,19 @@ const videoGameSchema = {
     events.length > 0 && (
       <section class="played">
         <div class="wrap">
-          <div class="played__head reveal">
+          <div class="played-head reveal">
             <h2>Gdzie można było zagrać</h2>
-            <a class="link" href="/targi">Wszystkie targi</a>
+            <a class="link" href="/targi">
+              Wszystkie targi
+            </a>
           </div>
-          <div class="played__list reveal">
+          <div class="played-list reveal">
             {events.map((e) => (
               <a class="ev" href={"/targi/" + e.slug}>
-                {e.data.img && <img src={targThumb(e.data.img)} alt="" loading="lazy" />}
-                <span class="ev__text">
+                {e.data.img && (
+                  <img src={targThumb(e.data.img)} alt="" loading="lazy" />
+                )}
+                <span class="ev-text">
                   <b>{e.data.name.replace(/\s\d{4}$/, "")}</b>
                   <time>{romanMonthYear(e.data.date)}</time>
                   <small>{e.data.location.replace(/,\s*Polska$/, "")}</small>
@@ -149,7 +189,7 @@ const videoGameSchema = {
       <section class="credits lamp">
         <div class="wrap">
           <h2 class="reveal">Twórcy</h2>
-          <div class="credits__list reveal">
+          <div class="credits-list reveal">
             {frontmatter.team.map((person: any) => (
               <PersonGame {...person} slug={teamSlugs.get(person.name)} />
             ))}
@@ -166,7 +206,12 @@ const videoGameSchema = {
     frontmatter.steam && (
       <section class="steam-end">
         <div class="wrap">
-          <a class="btn-steam" href={frontmatter.steam} target="_blank" rel="noopener">
+          <a
+            class="btn-steam"
+            href={frontmatter.steam}
+            target="_blank"
+            rel="noopener"
+          >
             <Steam /> {frontmatter.title} na Steamie
           </a>
         </div>
@@ -178,9 +223,8 @@ const videoGameSchema = {
 <script>
   import { onPage } from "../utils/page";
 
-  // wideo w tle banera: zaczyna od rozgrywki (bez planszy z logo) i do niej wraca
   onPage(() => {
-    const v = document.querySelector<HTMLVideoElement>(".banner__video");
+    const v = document.querySelector<HTMLVideoElement>(".banner-video");
     if (!v) return;
     const start = Number(v.dataset.skip) || 0;
     const skip = () => {
@@ -197,7 +241,6 @@ const videoGameSchema = {
 </script>
 
 <style>
-  /* ---------- baner ---------- */
   .banner {
     position: relative;
     min-height: min(78svh, 820px);
@@ -208,7 +251,7 @@ const videoGameSchema = {
     overflow: hidden;
   }
 
-  .banner__bg {
+  .banner-bg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -218,22 +261,32 @@ const videoGameSchema = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .banner__video {
+    .banner-video {
       display: none;
     }
   }
 
   .banner::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(90deg, rgb(15 12 15 / 0.85), rgb(15 12 15 / 0.35) 60%, rgb(15 12 15 / 0.2)),
-      linear-gradient(0deg, var(--night) 0%, transparent 45%, rgb(15 12 15 / 0.6) 100%);
+      linear-gradient(
+        90deg,
+        rgb(15 12 15 / 0.85),
+        rgb(15 12 15 / 0.35) 60%,
+        rgb(15 12 15 / 0.2)
+      ),
+      linear-gradient(
+        0deg,
+        var(--night) 0%,
+        transparent 45%,
+        rgb(15 12 15 / 0.6) 100%
+      );
   }
 
-  .banner__logo {
+  .banner-logo {
     width: min(520px, 86vw);
     height: auto;
     filter: drop-shadow(0 6px 30px rgb(0 0 0 / 0.8));
@@ -246,14 +299,13 @@ const videoGameSchema = {
     text-shadow: 0 2px 14px rgb(0 0 0 / 0.9);
   }
 
-  .banner__btns {
+  .banner-btns {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     margin-top: 2rem;
   }
 
-  /* ---------- sekcja jak na Steamie ---------- */
   .store {
     position: relative;
     isolation: isolate;
@@ -261,9 +313,8 @@ const videoGameSchema = {
     padding-block: clamp(2.5rem, 5vw, 4rem);
   }
 
-  /* rozmyty zrzut w tle, jak na Steamie - wtapia się w baner u góry i w tło na dole */
   .store::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: -40px;
     z-index: -2;
@@ -273,31 +324,37 @@ const videoGameSchema = {
   }
 
   .store::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, var(--night) 0%, rgb(15 12 15 / 0.6) 25%, rgb(15 12 15 / 0.7) 70%, var(--night) 100%);
+    background: linear-gradient(
+      180deg,
+      var(--night) 0%,
+      rgb(15 12 15 / 0.6) 25%,
+      rgb(15 12 15 / 0.7) 70%,
+      var(--night) 100%
+    );
   }
 
-  .store__grid {
+  .store-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 2.5rem);
     align-items: start;
   }
 
-  .store__info {
+  .store-info {
     display: grid;
     gap: 1.1rem;
   }
 
-  .store__desc {
+  .store-desc {
     font-size: 0.98rem;
     line-height: 1.65;
   }
 
-  .store__meta {
+  .store-meta {
     display: grid;
     gap: 0.45rem;
     font-size: 0.88rem;
@@ -305,13 +362,13 @@ const videoGameSchema = {
     border-top: 1px solid var(--line);
   }
 
-  .store__meta div {
+  .store-meta div {
     display: grid;
     grid-template-columns: 7.5rem 1fr;
     gap: 1rem;
   }
 
-  .store__meta dt {
+  .store-meta dt {
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -319,22 +376,21 @@ const videoGameSchema = {
     padding-top: 0.1rem;
   }
 
-  .store__meta dd a {
+  .store-meta dd a {
     color: var(--sodium);
     text-decoration: none;
   }
 
-  .store__meta dd a:hover {
+  .store-meta dd a:hover {
     color: var(--sodium-hi);
   }
 
-  /* ---------- wideo z rozgrywki ---------- */
   .gameplay {
     --lamp-x: 70%;
     padding-block: clamp(3rem, 6vw, 4.5rem);
   }
 
-  .gameplay__player {
+  .gameplay-player {
     margin-top: 1.8rem;
     border-radius: 6px;
     overflow: hidden;
@@ -342,18 +398,17 @@ const videoGameSchema = {
     box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9);
   }
 
-  .gameplay__player video {
+  .gameplay-player video {
     width: 100%;
     aspect-ratio: 16 / 9;
     display: block;
   }
 
-  /* ---------- gdzie można było zagrać ---------- */
   .played {
     padding-block: clamp(2.5rem, 5vw, 4rem) 0;
   }
 
-  .played__head {
+  .played-head {
     display: flex;
     justify-content: space-between;
     align-items: end;
@@ -361,7 +416,7 @@ const videoGameSchema = {
     flex-wrap: wrap;
   }
 
-  .played__list {
+  .played-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
@@ -389,7 +444,7 @@ const videoGameSchema = {
     object-fit: cover;
   }
 
-  .ev__text {
+  .ev-text {
     display: grid;
     gap: 0.25rem;
     padding: 0.9rem 1.1rem 1.1rem;
@@ -410,7 +465,6 @@ const videoGameSchema = {
     font-size: 0.84rem;
   }
 
-  /* ---------- reszta strony ---------- */
   .steam-end {
     padding-top: clamp(3.5rem, 7vw, 5rem);
     text-align: center;
@@ -421,7 +475,7 @@ const videoGameSchema = {
     text-align: center;
   }
 
-  .credits__list {
+  .credits-list {
     max-width: 760px;
     margin: 2.5rem auto 2.5rem;
     text-align: left;
@@ -429,13 +483,13 @@ const videoGameSchema = {
   }
 
   @media (max-width: 960px) {
-    .store__grid {
+    .store-grid {
       grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 760px) {
-    .played__list {
+    .played-list {
       grid-template-columns: 1fr;
     }
   }

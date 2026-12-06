@@ -7,64 +7,88 @@ import socials from "../components/socials.json";
   title="Kontakt"
   description="Skontaktuj się z Bielsania Entertainment – napisz do nas w sprawie współpracy, mediów lub pytań o nasze gry."
 >
-  <!-- ten sam nagłówek co na innych zakładkach, żeby h1 był na tej samej wysokości -->
   <div class="page-head lamp">
-  <div class="wrap contact">
-    <div class="contact__intro">
-      <h1>Kontakt</h1>
-      <p>Media, współpraca, targi albo po prostu pytanie o grę - napisz, odpowiemy najszybciej, jak się da.</p>
-      <a class="mail" href="mailto:info@bielsania.com">info@bielsania.com</a>
-      <p class="press">Piszesz o nas? Opisy, logo i zrzuty ekranu są w <a href="/presskit">press kicie</a>.</p>
-      <div class="channels">
-        <h2>Znajdziesz nas też tu</h2>
-        <ul>
-          {
-            socials.socials.map((s) => (
-              <li>
-                <a href={s.link} target="_blank" rel="noopener">
-                  {s.name}
-                </a>
-              </li>
-            ))
-          }
-          <li>
-            <a class="patronite" href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">
-              <img src="/svgs/patronite.svg" alt="" width="19" height="24" />Patronite
-            </a>
-          </li>
-        </ul>
+    <div class="wrap contact">
+      <div class="contact-intro">
+        <h1>Kontakt</h1>
+        <p>
+          Media, współpraca, targi albo po prostu pytanie o grę - napisz,
+          odpowiemy najszybciej, jak się da.
+        </p>
+        <a class="mail" href="mailto:info@bielsania.com">info@bielsania.com</a>
+        <p class="press">
+          Piszesz o nas? Opisy, logo i zrzuty ekranu są w <a href="/presskit"
+            >press kicie</a
+          >.
+        </p>
+        <div class="channels">
+          <h2>Znajdziesz nas też tu</h2>
+          <ul>
+            {
+              socials.socials.map((s) => (
+                <li>
+                  <a href={s.link} target="_blank" rel="noopener">
+                    {s.name}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a
+                class="patronite"
+                href="https://patronite.pl/Bielsania"
+                target="_blank"
+                rel="noopener"
+              >
+                <img
+                  src="/svgs/patronite.svg"
+                  alt=""
+                  width="19"
+                  height="24"
+                />Patronite
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
-    </div>
 
-    <form action="https://formsubmit.co/30085f9fbe2a7d0ddd4e8dea23981dcb" method="POST">
-      <label>
-        Tytuł wiadomości
-        <input type="text" name="Tytuł" required />
-      </label>
-      <div class="row">
+      <form
+        action="https://formsubmit.co/30085f9fbe2a7d0ddd4e8dea23981dcb"
+        method="POST"
+      >
         <label>
-          Imię
-          <input type="text" name="Imię" required autocomplete="given-name" />
+          Tytuł wiadomości
+          <input type="text" name="Tytuł" required />
         </label>
+        <div class="row">
+          <label>
+            Imię
+            <input type="text" name="Imię" required autocomplete="given-name" />
+          </label>
+          <label>
+            E-mail
+            <input type="email" name="Email" required autocomplete="email" />
+          </label>
+        </div>
         <label>
-          E-mail
-          <input type="email" name="Email" required autocomplete="email" />
+          Wiadomość
+          <textarea name="Wiadomość" rows="7"></textarea>
         </label>
-      </div>
-      <label>
-        Wiadomość
-        <textarea name="Wiadomość" rows="7"></textarea>
-      </label>
-      <input type="text" name="_honey" style="display:none" />
-      <input type="hidden" name="_template" value="box" />
-      <input type="hidden" name="_next" value="https://entertainment.bielsania.pl/wyslane/" />
-      <p class="consent">
-        Wysyłając wiadomość, przekazujesz nam swoje dane, żebyśmy mogli odpowiedzieć. Szczegóły w
-        <a href="/polityka-prywatnosci">Polityce prywatności</a>.
-      </p>
-      <button class="btn-sodium" type="submit">Wyślij wiadomość</button>
-    </form>
-  </div>
+        <input type="text" name="_honey" style="display:none" />
+        <input type="hidden" name="_template" value="box" />
+        <input
+          type="hidden"
+          name="_next"
+          value="https://entertainment.bielsania.pl/wyslane/"
+        />
+        <p class="consent">
+          Wysyłając wiadomość, przekazujesz nam swoje dane, żebyśmy mogli
+          odpowiedzieć. Szczegóły w
+          <a href="/polityka-prywatnosci">Polityce prywatności</a>.
+        </p>
+        <button class="btn-sodium" type="submit">Wyślij wiadomość</button>
+      </form>
+    </div>
   </div>
 </Layout>
 
@@ -76,7 +100,7 @@ import socials from "../components/socials.json";
     align-items: start;
   }
 
-  .contact__intro > p {
+  .contact-intro > p {
     margin-top: 1.1rem;
     color: var(--text-soft);
     max-width: 26em;

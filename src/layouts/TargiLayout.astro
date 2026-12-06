@@ -6,7 +6,11 @@ import { romanMonthYear, targImg, targThumb } from "../utils/date";
 const { frontmatter } = Astro.props;
 
 const galleryImgs: string[] =
-  frontmatter.imgs && frontmatter.imgs.length > 0 ? frontmatter.imgs : frontmatter.img ? [frontmatter.img] : [];
+  frontmatter.imgs && frontmatter.imgs.length > 0
+    ? frontmatter.imgs
+    : frontmatter.img
+      ? [frontmatter.img]
+      : [];
 
 const coverImage = galleryImgs[0] ? targImg(galleryImgs[0]) : undefined;
 
@@ -42,7 +46,12 @@ const eventSchema = {
       <p class="loc">{frontmatter.location}</p>
       {
         frontmatter.link && (
-          <a class="btn-ghost" href={frontmatter.link} target="_blank" rel="noopener">
+          <a
+            class="btn-ghost"
+            href={frontmatter.link}
+            target="_blank"
+            rel="noopener"
+          >
             Strona wydarzenia ↗
           </a>
         )
@@ -69,7 +78,11 @@ const eventSchema = {
         <div class="photos reveal">
           {galleryImgs.map((img, i) => (
             <a href={targImg(img)} data-lightbox="targ">
-              <img src={targThumb(img)} alt={`${frontmatter.name} – zdjęcie ${i + 1}`} loading="lazy" />
+              <img
+                src={targThumb(img)}
+                alt={`${frontmatter.name} – zdjęcie ${i + 1}`}
+                loading="lazy"
+              />
             </a>
           ))}
         </div>

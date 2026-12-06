@@ -1,18 +1,26 @@
 <section class="about lamp">
-  <div class="wrap about__grid reveal">
-    <div class="about__photo">
-      <img src="/img/panel.webp" alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar" loading="lazy" width="770" height="450" />
+  <div class="wrap about-grid reveal">
+    <div class="about-photo">
+      <img
+        src="/img/panel.webp"
+        alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar"
+        loading="lazy"
+        width="770"
+        height="450"
+      />
     </div>
-    <div class="about__text">
+    <div class="about-text">
       <h2>Bielsania</h2>
       <p class="lead">
-        Niezależne studio gier z Bielska-Białej. Wszystko zaczęło się w technikum, od wizji gry, która pokaże polskie
-        realia w cyfrowym świecie.
+        Niezależne studio gier z Bielska-Białej. Wszystko zaczęło się w
+        technikum, od wizji gry, która pokaże polskie realia w cyfrowym świecie.
       </p>
       <p>
-        Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI wieku. Dzięki nim możemy przekazać to, na
-        czym zależy nam najbardziej - klimat. Długa praca i nauka zaczęły przynosić efekty, a my dostaliśmy szansę, żeby
-        pokazać Wam coś, co pobudzi wyobraźnię i skłoni do refleksji.
+        Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI
+        wieku. Dzięki nim możemy przekazać to, na czym zależy nam najbardziej -
+        klimat. Długa praca i nauka zaczęły przynosić efekty, a my dostaliśmy
+        szansę, żeby pokazać Wam coś, co pobudzi wyobraźnię i skłoni do
+        refleksji.
       </p>
 
       <a class="btn-ghost" href="/zespol">Poznaj nas</a>
@@ -26,26 +34,26 @@
     padding-block: clamp(1.5rem, 3vw, 2.5rem);
   }
 
-  .about__grid {
+  .about-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
 
-  .about__photo {
+  .about-photo {
     border-radius: 6px;
     overflow: hidden;
     aspect-ratio: 4 / 3;
   }
 
-  .about__photo img {
+  .about-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .about__text {
+  .about-text {
     display: grid;
     gap: 1.2rem;
     justify-items: start;
@@ -56,15 +64,13 @@
     color: var(--text);
   }
 
-  .about__text > p:not(.lead) {
+  .about-text > p:not(.lead) {
     color: var(--text-soft);
   }
 
-
   @media (max-width: 860px) {
-    .about__grid {
+    .about-grid {
       grid-template-columns: 1fr;
     }
   }
-
 </style>

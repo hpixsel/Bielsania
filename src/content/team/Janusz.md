@@ -1,7 +1,7 @@
 ---
 img: 1.jpg
 name: Kacper Janusz
-nickname: yanushevitz   
+nickname: yanushevitz
 role: ["Główny developer", "Scenarzysta"]
 facebook: https://www.facebook.com/rainydaysneversaygoodbye
 twitter: https://x.com/yanushevitz

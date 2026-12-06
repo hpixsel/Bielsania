@@ -3,10 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import Targ from "../components/Targ.astro";
 import { getCollection } from "astro:content";
 
-// chronologicznie - od pierwszego przystanku do ostatniego
-const targi = (await getCollection("targi")).sort((a, b) => a.data.date - b.data.date);
+const targi = (await getCollection("targi")).sort(
+  (a, b) => a.data.date - b.data.date,
+);
 
-// układ w kształcie S: dwie kolumny, kolejne rzędy na przemian w prawo i w lewo
 const place = (i: number) => {
   const row = Math.floor(i / 2);
   const pos = i % 2;
@@ -22,7 +22,10 @@ const place = (i: number) => {
   <header class="page-head lamp">
     <div class="wrap">
       <h1>Nasza trasa</h1>
-      <p>Targi i wydarzenia, na których pokazywaliśmy Turbo Liar - od pierwszego stoiska do ostatniego.</p>
+      <p>
+        Targi i wydarzenia, na których pokazywaliśmy Turbo Liar - od pierwszego
+        stoiska do ostatniego.
+      </p>
     </div>
   </header>
 
@@ -30,12 +33,11 @@ const place = (i: number) => {
     {
       targi.length > 0 ? (
         <div class="serp" data-serp>
-          {/* droga rysowana skryptem przez przystanki na kartach */}
-          <svg class="serp__road" aria-hidden="true">
-            <path class="serp__asphalt" />
-            <path class="serp__dash" />
+          <svg class="serp-road" aria-hidden="true">
+            <path class="serp-asphalt" />
+            <path class="serp-dash" />
           </svg>
-          <span class="serp__car" aria-hidden="true" />
+          <span class="serp-car" aria-hidden="true" />
           {targi.map((t, i) => (
             <Targ body={t.body} data={t.data} slug={t.slug} style={place(i)} />
           ))}
@@ -50,14 +52,13 @@ const place = (i: number) => {
 <script>
   import { onPage } from "../utils/page";
 
-
   onPage((signal) => {
     const serp = document.querySelector<HTMLElement>("[data-serp]");
     if (!serp) return;
-    const svg = serp.querySelector<SVGSVGElement>(".serp__road")!;
-    const asphalt = serp.querySelector<SVGPathElement>(".serp__asphalt")!;
-    const dash = serp.querySelector<SVGPathElement>(".serp__dash")!;
-    const car = serp.querySelector<HTMLElement>(".serp__car")!;
+    const svg = serp.querySelector<SVGSVGElement>(".serp-road")!;
+    const asphalt = serp.querySelector<SVGPathElement>(".serp-asphalt")!;
+    const dash = serp.querySelector<SVGPathElement>(".serp-dash")!;
+    const car = serp.querySelector<HTMLElement>(".serp-car")!;
     const stops = [...serp.querySelectorAll<HTMLElement>("[data-stop]")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -70,7 +71,6 @@ const place = (i: number) => {
     let target = 0;
     let raf = 0;
 
-    // buduje krętą drogę przez przystanki: w rzędzie prosto, między rzędami zakręt na zewnątrz
     const build = () => {
       const box = serp.getBoundingClientRect();
       svg.setAttribute("width", String(box.width));
@@ -78,24 +78,25 @@ const place = (i: number) => {
       svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
 
       const pts = stops.map((s) => {
-        const pin = s.querySelector(".targ__pin")!.getBoundingClientRect();
+        const pin = s.querySelector(".targ-pin")!.getBoundingClientRect();
         const card = s.getBoundingClientRect();
-        return { x: pin.left + pin.width / 2 - box.left, y: pin.top + pin.height / 2 - box.top, half: card.width / 2 };
+        return {
+          x: pin.left + pin.width / 2 - box.left,
+          y: pin.top + pin.height / 2 - box.top,
+          half: card.width / 2,
+        };
       });
       if (!pts.length) return;
 
-      // jedna kolumna (telefon): droga prosto w dół przez przystanki
-      const oneColumn = getComputedStyle(serp).gridTemplateColumns.split(" ").length < 2;
+      const oneColumn =
+        getComputedStyle(serp).gridTemplateColumns.split(" ").length < 2;
       let d = `M ${pts[0].x} ${pts[0].y - 70} L ${pts[0].x} ${pts[0].y}`;
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1];
         const b = pts[i];
         if (oneColumn || Math.abs(a.y - b.y) < 5) {
-          // ten sam rząd albo jedna kolumna - prosto
           d += ` L ${b.x} ${b.y}`;
         } else {
-          // zmiana rzędu w tej samej kolumnie: wyjazd na zewnątrz, zaokrąglony róg,
-          // w dół wzdłuż boku karty, róg i z powrotem do przystanku - droga nie wchodzi na kartę
           const side = a.x > box.width / 2 ? 1 : -1;
           const xo = a.x + side * (a.half + 46);
           const r = 46;
@@ -110,7 +111,6 @@ const place = (i: number) => {
       asphalt.setAttribute("d", d);
       dash.setAttribute("d", d);
 
-      // długość drogi do każdego przystanku (do zapalania)
       total = asphalt.getTotalLength();
       stopLen = pts.map((p) => {
         let best = 0;
@@ -126,8 +126,6 @@ const place = (i: number) => {
         return best;
       });
 
-      // "waga" drogi: odcinki pionowe liczą się w pełni, poziome w 30% - dzięki temu kropka
-      // trzyma się wysokości, którą oglądasz, a poziome przejazdy nie zjadają przewijania
       lens = [0];
       weights = [0];
       let prev = asphalt.getPointAtLength(0);
@@ -135,7 +133,12 @@ const place = (i: number) => {
         const ll = Math.min(l, total);
         const q = asphalt.getPointAtLength(ll);
         lens.push(ll);
-        weights.push(weights[weights.length - 1] + Math.abs(q.y - prev.y) + 0.3 * Math.abs(q.x - prev.x) + 0.01);
+        weights.push(
+          weights[weights.length - 1] +
+            Math.abs(q.y - prev.y) +
+            0.3 * Math.abs(q.x - prev.x) +
+            0.01,
+        );
         prev = q;
         if (ll === total) break;
       }
@@ -145,13 +148,10 @@ const place = (i: number) => {
       draw();
     };
 
-    // cel kropki: postęp na drodze = postęp przewinięcia strony (ważony, jak wyżej).
-    // Na samej górze kropka stoi na wjeździe przed pierwszym przystankiem, na samym dole - na mecie.
     const measure = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
       const w = p * weights[weights.length - 1];
-      // wyszukiwanie binarne w tablicy wag + interpolacja
       let lo = 0;
       let hi = weights.length - 1;
       while (lo < hi) {
@@ -165,16 +165,19 @@ const place = (i: number) => {
       }
       const w0 = weights[lo - 1];
       const w1 = weights[lo];
-      target = lens[lo - 1] + ((w - w0) / Math.max(1e-6, w1 - w0)) * (lens[lo] - lens[lo - 1]);
+      target =
+        lens[lo - 1] +
+        ((w - w0) / Math.max(1e-6, w1 - w0)) * (lens[lo] - lens[lo - 1]);
     };
 
     const draw = () => {
       const pt = asphalt.getPointAtLength(cur);
       car.style.transform = `translate(${pt.x}px, ${pt.y}px) translate(-50%, -50%)`;
-      stops.forEach((s, i) => s.classList.toggle("is-passed", cur >= stopLen[i] - 2));
+      stops.forEach((s, i) =>
+        s.classList.toggle("is-passed", cur >= stopLen[i] - 2),
+      );
     };
 
-    // płynny dojazd do celu
     const loop = () => {
       const diff = target - cur;
       cur = reduced || Math.abs(diff) < 0.5 ? target : cur + diff * 0.12;
@@ -214,7 +217,7 @@ const place = (i: number) => {
     grid-column: var(--col);
   }
 
-  .serp__road {
+  .serp-road {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -222,7 +225,7 @@ const place = (i: number) => {
     pointer-events: none;
   }
 
-  .serp__asphalt {
+  .serp-asphalt {
     fill: none;
     stroke: var(--asphalt);
     stroke-width: 30;
@@ -230,15 +233,14 @@ const place = (i: number) => {
     stroke-linejoin: round;
   }
 
-  .serp__dash {
+  .serp-dash {
     fill: none;
     stroke: rgb(244 153 47 / 0.55);
     stroke-width: 3;
     stroke-dasharray: 22 22;
   }
 
-  /* jadąca kropka: pełny kolor z ciemnym obrysem, bez gradientu */
-  .serp__car {
+  .serp-car {
     position: absolute;
     left: 0;
     top: 0;
@@ -253,7 +255,6 @@ const place = (i: number) => {
     will-change: transform;
   }
 
-  /* telefon: jedna kolumna, droga pionowo w lewym marginesie, obok kart */
   @media (max-width: 900px) {
     .serp {
       grid-template-columns: 1fr;

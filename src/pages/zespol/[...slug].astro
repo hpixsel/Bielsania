@@ -1,14 +1,19 @@
 ---
-/* Strona pojedynczej osoby z zespołu */
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { romanMonthYear, targThumb } from "../../utils/date";
 
 export async function getStaticPaths() {
-  const team = (await getCollection("team")).sort((a, b) => a.data.name.localeCompare(b.data.name));
+  const team = (await getCollection("team")).sort((a, b) =>
+    a.data.name.localeCompare(b.data.name),
+  );
   return team.map((entry, i) => ({
     params: { slug: entry.slug },
-    props: { entry, prev: team[(i - 1 + team.length) % team.length], next: team[(i + 1) % team.length] },
+    props: {
+      entry,
+      prev: team[(i - 1 + team.length) % team.length],
+      next: team[(i + 1) % team.length],
+    },
   }));
 }
 
@@ -16,12 +21,10 @@ const { entry, prev, next } = Astro.props;
 const { data } = entry;
 const bio = (entry.body ?? "").trim();
 
-// gry, przy których pracuje (po imieniu i nazwisku w zespole gry)
 const games = (await getCollection("games"))
   .map((g) => ({ g, member: g.data.team.find((m) => m.name === data.name) }))
   .filter((x) => x.member);
 
-// targi, na których była (pole `team` w src/content/targi), od najnowszych
 const events = (await getCollection("targi"))
   .filter((t) => t.data.team?.includes(entry.slug))
   .sort((a, b) => b.data.date - a.data.date);
@@ -33,10 +36,14 @@ const links = [
 ].filter((l) => l.href);
 ---
 
-<Layout title={data.name} description={`${data.name}${data.nickname ? ` (@${data.nickname})` : ""} - ${data.role.join(", ")}. Zespół Bielsania Entertainment.`} image={"/zespol/" + data.img}>
+<Layout
+  title={data.name}
+  description={`${data.name}${data.nickname ? ` (@${data.nickname})` : ""} - ${data.role.join(", ")}. Zespół Bielsania Entertainment.`}
+  image={"/zespol/" + data.img}
+>
   <header class="page-head lamp">
     <div class="wrap profile">
-      <div class="profile__text">
+      <div class="profile-text">
         <h1>{data.name}</h1>
         {data.nickname && <span class="nick">@{data.nickname}</span>}
         <p class="role">{data.role.join(" · ")}</p>
@@ -53,7 +60,7 @@ const links = [
           )
         }
       </div>
-      <div class="profile__img">
+      <div class="profile-img">
         <img src={"/zespol/" + data.img} alt={data.name} />
       </div>
     </div>
@@ -64,11 +71,11 @@ const links = [
       <section class="works">
         <div class="wrap">
           <h2 class="reveal">Pracuje nad</h2>
-          <div class="works__list">
+          <div class="works-list">
             {games.map(({ g, member }) => (
               <a class="work reveal" href={"/gry/" + g.slug}>
                 <img src={"/gry" + g.data.imgs[0]} alt="" loading="lazy" />
-                <span class="work__text">
+                <span class="work-text">
                   <b>{g.data.title}</b>
                   <small>{member!.role.join(" · ")}</small>
                 </span>
@@ -85,11 +92,13 @@ const links = [
       <section class="events">
         <div class="wrap">
           <h2 class="reveal">Na targach</h2>
-          <ul class="events__list reveal">
+          <ul class="events-list reveal">
             {events.map((t) => (
               <li>
                 <a href={"/targi/" + t.slug}>
-                  {t.data.img && <img src={targThumb(t.data.img)} alt="" loading="lazy" />}
+                  {t.data.img && (
+                    <img src={targThumb(t.data.img)} alt="" loading="lazy" />
+                  )}
                   <span>
                     <b>{t.data.name}</b>
                     <time>{romanMonthYear(t.data.date)}</time>
@@ -105,9 +114,13 @@ const links = [
   }
 
   <nav class="wrap pager" aria-label="Inne osoby z zespołu">
-    <a href={"/zespol/" + prev.slug}><span aria-hidden="true">←</span> {prev.data.name}</a>
+    <a href={"/zespol/" + prev.slug}
+      ><span aria-hidden="true">←</span> {prev.data.name}</a
+    >
     <a href="/zespol">Cały zespół</a>
-    <a href={"/zespol/" + next.slug}>{next.data.name} <span aria-hidden="true">→</span></a>
+    <a href={"/zespol/" + next.slug}
+      >{next.data.name} <span aria-hidden="true">→</span></a
+    >
   </nav>
 </Layout>
 
@@ -146,14 +159,14 @@ const links = [
     margin-top: 1.6rem;
   }
 
-  .profile__img {
+  .profile-img {
     aspect-ratio: 4 / 5;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9);
   }
 
-  .profile__img img {
+  .profile-img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -163,7 +176,7 @@ const links = [
     padding-block: clamp(1rem, 3vw, 2rem);
   }
 
-  .works__list {
+  .works-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
     gap: 1rem;
@@ -209,7 +222,7 @@ const links = [
     padding-block: clamp(2rem, 4vw, 3rem) 0;
   }
 
-  .events__list {
+  .events-list {
     list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
@@ -218,12 +231,11 @@ const links = [
     margin-top: 1.6rem;
   }
 
-  /* wszystkie karty tej samej wysokości (dłuższe nazwy zawijają się na kilka linii) */
-  .events__list li {
+  .events-list li {
     display: flex;
   }
 
-  .events__list a {
+  .events-list a {
     flex: 1;
     display: grid;
     grid-template-columns: 6.5rem 1fr;
@@ -237,23 +249,23 @@ const links = [
     transition: border-color 0.2s;
   }
 
-  .events__list a:hover {
+  .events-list a:hover {
     border-color: rgb(244 153 47 / 0.5);
   }
 
-  .events__list img {
+  .events-list img {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 6px;
   }
 
-  .events__list b {
+  .events-list b {
     display: block;
     font: 600 1rem/1.2 var(--head);
   }
 
-  .events__list time {
+  .events-list time {
     display: block;
     margin-top: 0.3rem;
     color: var(--sodium);
@@ -261,7 +273,7 @@ const links = [
     font-size: 0.85rem;
   }
 
-  .events__list small {
+  .events-list small {
     color: var(--muted);
     font-size: 0.82rem;
   }
@@ -291,7 +303,7 @@ const links = [
       grid-template-columns: 1fr;
     }
 
-    .profile__img {
+    .profile-img {
       order: -1;
       width: min(380px, 100%);
     }

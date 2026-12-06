@@ -1,10 +1,4 @@
 ---
-/*
- * Skrót: przy przewijaniu ciepła "pocztówka" przechodzi w zimny, milicyjny świat.
- * Jeśli podasz `video` (np. edit ze skrótów), zamiast przenikania zdjęć
- * film jest przewijany razem ze scrollem. Do scrubbingu warto go wyeksportować
- * z gęstymi klatkami kluczowymi (np. co 1–5 klatek), inaczej będzie skakał.
- */
 interface Props {
   warm: string;
   cold: string;
@@ -14,21 +8,24 @@ const { warm, cold, video } = Astro.props;
 ---
 
 <section class="shortcut" data-shortcut>
-  <div class="shortcut__media" aria-hidden="true">
+  <div class="shortcut-media" aria-hidden="true">
     {
       video ? (
         <video src={video} poster={cold} muted playsinline preload="auto" />
       ) : (
         <>
-          <img class="shortcut__warm" src={warm} alt="" loading="lazy" />
-          <img class="shortcut__cold" src={cold} alt="" loading="lazy" />
+          <img class="shortcut-warm" src={warm} alt="" loading="lazy" />
+          <img class="shortcut-cold" src={cold} alt="" loading="lazy" />
         </>
       )
     }
   </div>
-  <div class="wrap shortcut__text">
+  <div class="wrap shortcut-text">
     <h2>Czy na pewno?</h2>
-    <p>Jego świat skrywa wspomnienia, o których był przekonany, że dawno zostały wymazane.</p>
+    <p>
+      Jego świat skrywa wspomnienia, o których był przekonany, że dawno zostały
+      wymazane.
+    </p>
   </div>
 </section>
 
@@ -47,14 +44,11 @@ const { warm, cold, video } = Astro.props;
       const update = () => {
         ticking = false;
         const r = sec.getBoundingClientRect();
-        // Przejście liczone od środka sekcji: zaczyna się, gdy sekcja tylko wjeżdża od dołu
-        // (środek na 120% wysokości ekranu), kończy, gdy środek dojdzie do 45%.
-        // Połowa przejścia wypada, gdy góra sekcji jest mniej więcej w połowie ekranu.
-        // Liniowo, żeby środek nie przyspieszał.
         const center = (r.top + r.height / 2) / innerHeight;
         const t = reduced ? 1 : clamp((1.2 - center) / 0.75);
         sec.style.setProperty("--t", t.toFixed(3));
-        if (video && video.duration) video.currentTime = t * (video.duration - 0.05);
+        if (video && video.duration)
+          video.currentTime = t * (video.duration - 0.05);
       };
 
       addEventListener(
@@ -86,8 +80,8 @@ const { warm, cold, video } = Astro.props;
     color: #dbe5f3;
   }
 
-  .shortcut__media,
-  .shortcut__media > * {
+  .shortcut-media,
+  .shortcut-media > * {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -96,30 +90,33 @@ const { warm, cold, video } = Astro.props;
     z-index: -3;
   }
 
-  .shortcut__warm {
+  .shortcut-warm {
     opacity: calc(1 - var(--t));
     filter: sepia(0.15) saturate(1.1);
   }
 
-  .shortcut__cold {
+  .shortcut-cold {
     opacity: var(--t);
     filter: saturate(0.55) brightness(0.8) contrast(1.1);
     scale: calc(1.08 - var(--t) * 0.08);
   }
 
-  /* zimny filtr narasta razem z --t */
   .shortcut::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -2;
     background:
-      linear-gradient(90deg, rgb(6 13 24 / 0.92) 0%, rgb(6 13 24 / 0.55) 45%, rgb(8 20 40 / 0.15) 100%),
+      linear-gradient(
+        90deg,
+        rgb(6 13 24 / 0.92) 0%,
+        rgb(6 13 24 / 0.55) 45%,
+        rgb(8 20 40 / 0.15) 100%
+      ),
       linear-gradient(0deg, var(--night), transparent 22%),
       linear-gradient(180deg, var(--night), transparent 22%);
   }
 
-  /* ziarno - ma być trochę nieprzyjemnie */
   .shortcut::after {
     content: "";
     position: absolute;
@@ -130,7 +127,7 @@ const { warm, cold, video } = Astro.props;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .8 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  .shortcut__text {
+  .shortcut-text {
     opacity: calc(0.15 + var(--t) * 0.85);
     translate: 0 calc((1 - var(--t)) * 18px);
   }
@@ -155,13 +152,18 @@ const { warm, cold, video } = Astro.props;
       align-items: end;
     }
 
-    .shortcut__text {
+    .shortcut-text {
       padding-bottom: 3rem;
     }
 
     .shortcut::before {
       background:
-        linear-gradient(0deg, rgb(6 13 24 / 0.95) 15%, rgb(6 13 24 / 0.45) 70%, rgb(8 20 40 / 0.3)),
+        linear-gradient(
+          0deg,
+          rgb(6 13 24 / 0.95) 15%,
+          rgb(6 13 24 / 0.45) 70%,
+          rgb(8 20 40 / 0.3)
+        ),
         linear-gradient(180deg, var(--night), transparent 22%);
     }
   }

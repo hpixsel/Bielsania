@@ -1,9 +1,4 @@
 ---
-/*
- * Kto był na targach. `slugs` to nazwy plików z src/content/team (np. "janusz").
- * variant="stack" - małe nakładające się zdjęcia (karta na liście targów)
- * variant="list"  - zdjęcia z imionami, każde prowadzi do profilu (strona wydarzenia)
- */
 import { getCollection } from "astro:content";
 
 interface Props {
@@ -13,16 +8,27 @@ interface Props {
 const { slugs = [], variant = "list" } = Astro.props;
 
 const team = await getCollection("team");
-const people = slugs.map((s) => team.find((t) => t.slug === s)).filter((p) => p !== undefined);
+const people = slugs
+  .map((s) => team.find((t) => t.slug === s))
+  .filter((p) => p !== undefined);
 ---
 
 {
   people.length > 0 &&
     (variant === "stack" ? (
-      <div class="stack" aria-label={"Na miejscu: " + people.map((p) => p.data.name).join(", ")}>
+      <div
+        class="stack"
+        aria-label={"Na miejscu: " + people.map((p) => p.data.name).join(", ")}
+      >
         {people.map((p) => (
           <a href={"/zespol/" + p.slug} title={p.data.name}>
-            <img src={"/zespol/" + p.data.img} alt={p.data.name} loading="lazy" width="36" height="36" />
+            <img
+              src={"/zespol/" + p.data.img}
+              alt={p.data.name}
+              loading="lazy"
+              width="36"
+              height="36"
+            />
           </a>
         ))}
       </div>
@@ -31,7 +37,13 @@ const people = slugs.map((s) => team.find((t) => t.slug === s)).filter((p) => p 
         {people.map((p) => (
           <li>
             <a href={"/zespol/" + p.slug}>
-              <img src={"/zespol/" + p.data.img} alt="" loading="lazy" width="48" height="48" />
+              <img
+                src={"/zespol/" + p.data.img}
+                alt=""
+                loading="lazy"
+                width="48"
+                height="48"
+              />
               <span>
                 <b>{p.data.name}</b>
                 {p.data.nickname && <small>@{p.data.nickname}</small>}
@@ -44,17 +56,24 @@ const people = slugs.map((s) => team.find((t) => t.slug === s)).filter((p) => p 
 }
 
 <style>
-  /* nakładające się kółka */
   .stack {
     display: flex;
+    min-width: 0;
     padding-left: 8px;
   }
 
   .stack a {
+    flex: 0 1 40px;
+    min-width: 6px;
+    overflow: hidden;
     margin-left: -8px;
     border-radius: 50%;
     border: 2px solid var(--night-2);
     transition: translate 0.2s;
+  }
+
+  .stack a:last-child {
+    flex-shrink: 0;
   }
 
   .stack a:hover {
@@ -70,7 +89,6 @@ const people = slugs.map((s) => team.find((t) => t.slug === s)).filter((p) => p 
     display: block;
   }
 
-  /* lista z imionami */
   .list {
     list-style: none;
     display: flex;

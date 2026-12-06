@@ -8,7 +8,14 @@ gamejolt: ""
 logo: "/tsp/logo.png"
 poster: "/tsp/jozek.webp"
 video: "/hero.webm"
-imgs: ["/tsp/TLRF1.webp", "/tsp/TLRF2.webp", "/tsp/2.webp", "/tsp/3.webp", "/tsp/1.webp"]
+imgs:
+  [
+    "/tsp/TLRF1.webp",
+    "/tsp/TLRF2.webp",
+    "/tsp/2.webp",
+    "/tsp/3.webp",
+    "/tsp/1.webp",
+  ]
 team:
   [
     {

@@ -1,21 +1,26 @@
-<!--
-  Baner zgody na pliki cookie (Google Consent Mode v2, tryb podstawowy).
-  Google Ads ładuje się dopiero po kliknięciu "Akceptuję" - patrz window.bielsaniaLoadAds w Layout.astro.
-  Wybór zapisujemy w localStorage pod kluczem "cookie-consent" ("granted" / "denied").
--->
-<section class="cookies" role="region" aria-label="Zgoda na pliki cookie" hidden data-cookie-banner>
+<section
+  class="cookies"
+  role="region"
+  aria-label="Zgoda na pliki cookie"
+  hidden
+  data-cookie-banner
+>
   <p>
-    Używamy cookies Google Ads do mierzenia skuteczności reklam – tylko za Twoją zgodą.
+    Używamy cookies Google Ads do mierzenia skuteczności reklam – tylko za Twoją
+    zgodą.
     <a href="/polityka-cookies">Więcej</a>
   </p>
-  <div class="cookies__btns">
-    <button class="btn-ghost" type="button" data-cookie-choice="denied">Odrzucam</button>
-    <button class="btn-ghost" type="button" data-cookie-choice="granted">Akceptuję</button>
+  <div class="cookies-btns">
+    <button class="btn-ghost" type="button" data-cookie-choice="denied"
+      >Odrzucam</button
+    >
+    <button class="btn-ghost" type="button" data-cookie-choice="granted"
+      >Akceptuję</button
+    >
   </div>
 </section>
 
 <style>
-  /* mała karta w lewym dolnym rogu - treść hero jest wyśrodkowana, więc jej nie zasłania */
   .cookies {
     position: fixed;
     z-index: 900;
@@ -42,20 +47,18 @@
     color: var(--sodium);
   }
 
-  .cookies__btns {
+  .cookies-btns {
     display: flex;
     gap: 0.5rem;
   }
 
-  /* oba przyciski równie widoczne - odrzucenie nie może być trudniejsze niż akceptacja */
-  .cookies__btns button {
+  .cookies-btns button {
     flex: 1;
     min-height: 2.3rem;
     padding-inline: 0.8rem;
     font-size: 0.88rem;
   }
 
-  /* telefon: pasek przyklejony do dołu, jak najniższy */
   @media (max-width: 640px) {
     .cookies {
       left: 0.5rem;
@@ -87,12 +90,17 @@
     }
   };
 
-  const banner = () => document.querySelector<HTMLElement>("[data-cookie-banner]");
+  const banner = () =>
+    document.querySelector<HTMLElement>("[data-cookie-banner]");
 
-  // usuwa pliki cookie Google Ads zapisane na naszej domenie (_gcl_au, _gcl_aw…)
   const clearAdsCookies = () => {
     const host = location.hostname;
-    const domains = ["", host, "." + host, "." + host.split(".").slice(-2).join(".")];
+    const domains = [
+      "",
+      host,
+      "." + host,
+      "." + host.split(".").slice(-2).join("."),
+    ];
     document.cookie.split(";").forEach((c) => {
       const name = c.split("=")[0].trim();
       if (!name.startsWith("_gcl")) return;
@@ -106,15 +114,12 @@
     const previous = stored();
     try {
       localStorage.setItem(KEY, choice);
-    } catch {
-      /* tryb prywatny - wybór obowiązuje tylko do końca wizyty */
-    }
+    } catch {}
     banner()?.setAttribute("hidden", "");
 
     if (choice === "granted") {
       w.bielsaniaLoadAds?.();
     } else if (previous === "granted") {
-      // wycofanie zgody: blokujemy zapisywanie, kasujemy cookies i przeładowujemy, żeby wyładować skrypt Google
       w.gtag?.("consent", "update", {
         ad_storage: "denied",
         ad_user_data: "denied",
@@ -125,10 +130,10 @@
     }
   };
 
-  // jeden nasłuch na cały dokument - działa też na podstronach wczytanych bez przeładowania
   document.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
-    const choice = target.closest<HTMLElement>("[data-cookie-choice]")?.dataset.cookieChoice;
+    const choice = target.closest<HTMLElement>("[data-cookie-choice]")?.dataset
+      .cookieChoice;
     if (choice) {
       choose(choice);
       return;

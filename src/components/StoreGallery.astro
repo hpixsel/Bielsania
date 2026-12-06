@@ -1,8 +1,4 @@
 ---
-/*
- * Galeria jak na stronie gry na Steamie: duży podgląd + pasek miniaturek.
- * Miniaturka zmienia podgląd, kliknięcie w podgląd otwiera lightbox od tego zdjęcia.
- */
 interface Props {
   imgs: string[];
   title: string;
@@ -12,15 +8,20 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
 ---
 
 <div class="sg" data-store-gallery>
-  <button class="sg__main" data-lightbox-open="game" data-index="0" aria-label="Powiększ zdjęcie">
+  <button
+    class="sg-main"
+    data-lightbox-open="game"
+    data-index="0"
+    aria-label="Powiększ zdjęcie"
+  >
     <img src={imgs[0]} alt={alt(0)} width="1920" height="1080" />
   </button>
 
-  <div class="sg__thumbs" role="tablist" aria-label="Zrzuty ekranu">
+  <div class="sg-thumbs" role="tablist" aria-label="Zrzuty ekranu">
     {
       imgs.map((src, i) => (
         <button
-          class="sg__thumb"
+          class="sg-thumb"
           role="tab"
           aria-selected={i === 0 ? "true" : "false"}
           data-src={src}
@@ -33,7 +34,6 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
     }
   </div>
 
-  <!-- źródło zdjęć dla lightboxa -->
   <div hidden>
     {
       imgs.map((src, i) => (
@@ -49,44 +49,60 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
   import { onPage } from "../utils/page";
 
   onPage((signal) => {
-    document.querySelectorAll<HTMLElement>("[data-store-gallery]").forEach((g) => {
-      const main = g.querySelector<HTMLButtonElement>(".sg__main")!;
-      const mainImg = main.querySelector("img")!;
-      const thumbs = [...g.querySelectorAll<HTMLButtonElement>(".sg__thumb")];
+    document
+      .querySelectorAll<HTMLElement>("[data-store-gallery]")
+      .forEach((g) => {
+        const main = g.querySelector<HTMLButtonElement>(".sg-main")!;
+        const mainImg = main.querySelector("img")!;
+        const thumbs = [...g.querySelectorAll<HTMLButtonElement>(".sg-thumb")];
 
-      const select = (t: HTMLButtonElement) => {
-        if (t.getAttribute("aria-selected") === "true") return;
-        thumbs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
-        main.dataset.index = t.dataset.index;
-        mainImg.style.opacity = "0";
-        setTimeout(() => {
-          mainImg.src = t.dataset.src!;
-          mainImg.alt = t.getAttribute("aria-label") ?? "";
-          const show = () => (mainImg.style.opacity = "1");
-          if (mainImg.complete) show();
-          else mainImg.addEventListener("load", show, { once: true });
-        }, 160);
-        t.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-      };
+        const select = (t: HTMLButtonElement) => {
+          if (t.getAttribute("aria-selected") === "true") return;
+          thumbs.forEach((x) =>
+            x.setAttribute("aria-selected", String(x === t)),
+          );
+          main.dataset.index = t.dataset.index;
+          mainImg.style.opacity = "0";
+          setTimeout(() => {
+            mainImg.src = t.dataset.src!;
+            mainImg.alt = t.getAttribute("aria-label") ?? "";
+            const show = () => (mainImg.style.opacity = "1");
+            if (mainImg.complete) show();
+            else mainImg.addEventListener("load", show, { once: true });
+          }, 160);
+          t.scrollIntoView({
+            block: "nearest",
+            inline: "nearest",
+            behavior: "smooth",
+          });
+        };
 
-      thumbs.forEach((t) => t.addEventListener("click", () => select(t), { signal }));
-      g.addEventListener(
-        "keydown",
-        (e) => {
-          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-          const cur = thumbs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-          const next = thumbs[(cur + (e.key === "ArrowRight" ? 1 : -1) + thumbs.length) % thumbs.length];
-          select(next);
-          next.focus();
-        },
-        { signal },
-      );
-    });
+        thumbs.forEach((t) =>
+          t.addEventListener("click", () => select(t), { signal }),
+        );
+        g.addEventListener(
+          "keydown",
+          (e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const cur = thumbs.findIndex(
+              (t) => t.getAttribute("aria-selected") === "true",
+            );
+            const next =
+              thumbs[
+                (cur + (e.key === "ArrowRight" ? 1 : -1) + thumbs.length) %
+                  thumbs.length
+              ];
+            select(next);
+            next.focus();
+          },
+          { signal },
+        );
+      });
   });
 </script>
 
 <style>
-  .sg__main {
+  .sg-main {
     display: block;
     width: 100%;
     padding: 0;
@@ -98,14 +114,14 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
     cursor: zoom-in;
   }
 
-  .sg__main img {
+  .sg-main img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: opacity 0.18s ease;
   }
 
-  .sg__thumbs {
+  .sg-thumbs {
     display: flex;
     gap: 0.5rem;
     margin-top: 0.6rem;
@@ -115,7 +131,7 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
     scrollbar-color: rgb(255 255 255 / 0.25) transparent;
   }
 
-  .sg__thumb {
+  .sg-thumb {
     flex: 0 0 clamp(96px, 18%, 150px);
     aspect-ratio: 16 / 9;
     padding: 0;
@@ -130,24 +146,24 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
       border-color 0.2s;
   }
 
-  .sg__thumb img {
+  .sg-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .sg__thumb:hover {
+  .sg-thumb:hover {
     opacity: 0.85;
   }
 
-  .sg__thumb[aria-selected="true"] {
+  .sg-thumb[aria-selected="true"] {
     opacity: 1;
     border-color: var(--sodium);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sg__main img,
-    .sg__thumb {
+    .sg-main img,
+    .sg-thumb {
       transition: none;
     }
   }

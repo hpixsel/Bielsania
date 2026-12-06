@@ -1,5 +1,4 @@
 ---
-/* Karta osoby na stronie O nas - prowadzi do jej własnej strony (/zespol/<slug>) */
 const { body: rawBody, data, slug } = Astro.props;
 const body: string = rawBody ?? "";
 
@@ -12,10 +11,10 @@ function excerpt(text: string, max = 170): string {
 ---
 
 <a class="person reveal" href={"/zespol/" + slug}>
-  <div class="person__img">
+  <div class="person-img">
     <img src={"/zespol/" + data.img} alt={data.name} loading="lazy" />
   </div>
-  <div class="person__text">
+  <div class="person-text">
     <h3>{data.name}</h3>
     {data.nickname && <span class="nick">@{data.nickname}</span>}
     <p class="role">{data.role.join(" · ")}</p>
@@ -41,9 +40,7 @@ function excerpt(text: string, max = 170): string {
     border-color: rgb(244 153 47 / 0.5);
   }
 
-  /* ramka stoi w miejscu, w środku powiększa się tylko zdjęcie.
-     isolation + własna warstwa, żeby zaokrąglone rogi przycinały zdjęcie też w trakcie animacji */
-  .person__img {
+  .person-img {
     aspect-ratio: 4 / 5;
     border-radius: 6px;
     overflow: hidden;
@@ -52,7 +49,7 @@ function excerpt(text: string, max = 170): string {
     transform: translateZ(0);
   }
 
-  .person__img img {
+  .person-img img {
     display: block;
     width: 100%;
     height: 100%;
@@ -62,17 +59,17 @@ function excerpt(text: string, max = 170): string {
     will-change: transform;
   }
 
-  .person:hover .person__img img {
+  .person:hover .person-img img {
     transform: scale(1.06);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .person__img img {
+    .person-img img {
       transition: none;
     }
   }
 
-  .person__text {
+  .person-text {
     display: flex;
     flex-direction: column;
     padding-block: 0.3rem;
@@ -117,7 +114,7 @@ function excerpt(text: string, max = 170): string {
       grid-template-columns: 1fr;
     }
 
-    .person__img {
+    .person-img {
       aspect-ratio: 4 / 3;
     }
   }

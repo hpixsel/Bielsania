@@ -1,6 +1,4 @@
 ---
-// Press kit - pomysł i struktura z brancha adamek-proposal, w stylu tej strony.
-// Wszystkie fakty pochodzą z treści strony, więc same się aktualizują.
 import fs from "node:fs";
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
@@ -13,22 +11,33 @@ const EMAIL = "info@bielsania.com";
 const game = (await getCollection("games"))
   .filter((g) => g.data.inDevelopment)
   .sort((a, b) => b.data.added - a.data.added)[0];
-const team = (await getCollection("team")).sort((a, b) => a.data.name.localeCompare(b.data.name));
-const targi = (await getCollection("targi")).sort((a, b) => b.data.date - a.data.date);
+const team = (await getCollection("team")).sort((a, b) =>
+  a.data.name.localeCompare(b.data.name),
+);
+const targi = (await getCollection("targi")).sort(
+  (a, b) => b.data.date - a.data.date,
+);
 
-// 1 osoba, 2-4 osoby, 5+ osób (12-14 zawsze "wiele")
 const plural = (n: number, one: string, few: string, many: string) =>
-  n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
+  n === 1
+    ? one
+    : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
+      ? few
+      : many;
 
 const shortText = game?.data.description ?? "";
 const longText = game?.body.trim() ?? "";
 
-// do pobrania: oryginał PNG w pełnej rozdzielczości, jeśli istnieje; podgląd z lekkiego webp
 const shots = (game?.data.imgs ?? []).map((img: string, i: number) => {
   const preview = "/gry" + img;
   const png = preview.replace(/\.webp$/, ".png");
   const full = fs.existsSync("public" + png) ? png : preview;
-  return { preview, full, name: `turbo-liar-${i + 1}${full.slice(full.lastIndexOf("."))}`, ext: full.split(".").pop()!.toUpperCase() };
+  return {
+    preview,
+    full,
+    name: `turbo-liar-${i + 1}${full.slice(full.lastIndexOf("."))}`,
+    ext: full.split(".").pop()!.toUpperCase(),
+  };
 });
 const logo = game?.data.logo ? "/gry" + game.data.logo : undefined;
 const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
@@ -41,7 +50,10 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
   <header class="page-head lamp">
     <div class="wrap">
       <h1>Press kit</h1>
-      <p>Fakty, opisy i materiały o studiu i grze w jednym miejscu. Potrzebujesz czegoś więcej? Napisz do nas.</p>
+      <p>
+        Fakty, opisy i materiały o studiu i grze w jednym miejscu. Potrzebujesz
+        czegoś więcej? Napisz do nas.
+      </p>
       <a class="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
     </div>
   </header>
@@ -52,8 +64,26 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
       <dl class="rows">
         <div><dt>Studio</dt><dd>Bielsania Entertainment</dd></div>
         <div><dt>Siedziba</dt><dd>Bielsko-Biała, Polska</dd></div>
-        {game && <div><dt>Gra</dt><dd>{game.data.title}</dd></div>}
-        {game && <div><dt>Status</dt><dd>{game.data.inDevelopment ? "W produkcji" : "Wydana"}</dd></div>}
+        {
+          game && (
+            <div>
+              <>
+                <dt>Gra</dt>
+                <dd>{game.data.title}</dd>
+              </>
+            </div>
+          )
+        }
+        {
+          game && (
+            <div>
+              <>
+                <dt>Status</dt>
+                <dd>{game.data.inDevelopment ? "W produkcji" : "Wydana"}</dd>
+              </>
+            </div>
+          )
+        }
         {
           game?.data.steam && (
             <div>
@@ -66,19 +96,27 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
             </div>
           )
         }
-        <div><dt>Zespół</dt><dd>{team.length} {plural(team.length, "osoba", "osoby", "osób")}</dd></div>
+        <div>
+          <dt>Zespół</dt><dd>
+            {team.length}
+            {plural(team.length, "osoba", "osoby", "osób")}
+          </dd>
+        </div>
         {
           targi.length > 0 && (
             <div>
               <dt>Targi</dt>
               <dd>
-                {targi.length} {plural(targi.length, "wydarzenie", "wydarzenia", "wydarzeń")}, od{" "}
-                {targi.at(-1)?.data.name} po {targi[0].data.name}
+                {targi.length}{" "}
+                {plural(targi.length, "wydarzenie", "wydarzenia", "wydarzeń")},
+                od {targi.at(-1)?.data.name} po {targi[0].data.name}
               </dd>
             </div>
           )
         }
-        <div><dt>Kontakt</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+        <div>
+          <dt>Kontakt</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+        </div>
       </dl>
     </section>
 
@@ -87,22 +125,39 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
         <section aria-labelledby="desc-title" class="reveal">
           <h2 id="desc-title">O grze</h2>
           <div class="copy">
-            <div class="copy__head">
+            <div class="copy-head">
               <h3>Krótki opis</h3>
-              <button class="btn-ghost copy__btn" type="button" data-copy="short">Kopiuj</button>
+              <button
+                class="btn-ghost copy-btn"
+                type="button"
+                data-copy="short"
+              >
+                Kopiuj
+              </button>
             </div>
             <p id="copy-short">{shortText}</p>
           </div>
           <div class="copy">
-            <div class="copy__head">
+            <div class="copy-head">
               <h3>Pełny opis</h3>
-              <button class="btn-ghost copy__btn" type="button" data-copy="long">Kopiuj</button>
+              <button
+                class="btn-ghost copy-btn"
+                type="button"
+                data-copy="long"
+              >
+                Kopiuj
+              </button>
             </div>
             <p id="copy-long">{longText}</p>
           </div>
-          <p class="copy__status" role="status" aria-live="polite" />
+          <p class="copy-status" role="status" aria-live="polite" />
           {game.data.steam && (
-            <a class="btn-steam" href={game.data.steam} target="_blank" rel="noopener">
+            <a
+              class="btn-steam"
+              href={game.data.steam}
+              target="_blank"
+              rel="noopener"
+            >
               <Steam /> {game.data.title} na Steamie
             </a>
           )}
@@ -115,16 +170,20 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
       <ul class="assets">
         <li>
           <a class="asset" href="/logo.svg" download="bielsania-logo.svg">
-            <span class="asset__logo"><img src="/logo.svg" alt="" /></span>
-            <span class="asset__label">Logo studia <small>SVG</small></span>
+            <span class="asset-logo"><img src="/logo.svg" alt="" /></span>
+            <span class="asset-label">Logo studia <small>SVG</small></span>
           </a>
         </li>
         {
           logo && (
             <li>
               <a class="asset" href={logo} download="turbo-liar-logo.png">
-                <span class="asset__logo"><img src={logo} alt="" /></span>
-                <span class="asset__label">Logo gry <small>PNG</small></span>
+                <span class="asset-logo">
+                  <img src={logo} alt="" />
+                </span>
+                <span class="asset-label">
+                  Logo gry <small>PNG</small>
+                </span>
               </a>
             </li>
           )
@@ -133,8 +192,10 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
           poster && (
             <li>
               <a class="asset" href={poster} download="turbo-liar-plakat.webp">
-                <img loading="lazy" src={poster} alt="" class="asset__poster" />
-                <span class="asset__label">Plakat <small>WEBP</small></span>
+                <img loading="lazy" src={poster} alt="" class="asset-poster" />
+                <span class="asset-label">
+                  Plakat <small>WEBP</small>
+                </span>
               </a>
             </li>
           )
@@ -144,7 +205,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
             <li>
               <a class="asset" href={s.full} download={s.name}>
                 <img loading="lazy" src={s.preview} alt="" />
-                <span class="asset__label">
+                <span class="asset-label">
                   Zrzut ekranu {i + 1} <small>{s.ext}</small>
                 </span>
               </a>
@@ -160,7 +221,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
         {
           team.map((p) => (
             <div>
-              <dt class="rows__name">{p.data.name}</dt>
+              <dt class="rows-name">{p.data.name}</dt>
               <dd>{p.data.role.join(" · ")}</dd>
             </div>
           ))
@@ -176,7 +237,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
           <dl class="rows">
             {targi.map((t) => (
               <div>
-                <dt class="rows__date">{romanMonthYear(t.data.date)}</dt>
+                <dt class="rows-date">{romanMonthYear(t.data.date)}</dt>
                 <dd>
                   <a href={"/targi/" + t.slug}>{t.data.name}</a>
                   <small>{t.data.location}</small>
@@ -200,7 +261,12 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
             </li>
           ))
         }
-        <li><a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">Patronite ↗</a></li>
+        <li>
+          <a
+            href="https://patronite.pl/Bielsania"
+            target="_blank"
+            rel="noopener">Patronite ↗</a>
+        </li>
       </ul>
     </section>
   </div>
@@ -210,28 +276,31 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
   import { onPage } from "../utils/page";
 
   onPage((signal) => {
-    const status = document.querySelector<HTMLElement>(".copy__status");
-    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
-      btn.addEventListener(
-        "click",
-        async () => {
-          const el = document.getElementById("copy-" + btn.dataset.copy);
-          const text = el?.textContent ?? "";
-          try {
-            await navigator.clipboard.writeText(text);
-            btn.textContent = "Skopiowano ✓";
-            if (status) status.textContent = "Opis skopiowany do schowka.";
-          } catch {
-            // schowek niedostępny - zaznacz tekst, żeby dało się skopiować ręcznie
-            if (el) getSelection()?.selectAllChildren(el);
-            btn.textContent = "Zaznaczono";
-            if (status) status.textContent = "Nie udało się skopiować automatycznie - tekst jest zaznaczony, skopiuj go ręcznie.";
-          }
-          setTimeout(() => (btn.textContent = "Kopiuj"), 2500);
-        },
-        { signal },
-      );
-    });
+    const status = document.querySelector<HTMLElement>(".copy-status");
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-copy]")
+      .forEach((btn) => {
+        btn.addEventListener(
+          "click",
+          async () => {
+            const el = document.getElementById("copy-" + btn.dataset.copy);
+            const text = el?.textContent ?? "";
+            try {
+              await navigator.clipboard.writeText(text);
+              btn.textContent = "Skopiowano ✓";
+              if (status) status.textContent = "Opis skopiowany do schowka.";
+            } catch {
+              if (el) getSelection()?.selectAllChildren(el);
+              btn.textContent = "Zaznaczono";
+              if (status)
+                status.textContent =
+                  "Nie udało się skopiować automatycznie - tekst jest zaznaczony, skopiuj go ręcznie.";
+            }
+            setTimeout(() => (btn.textContent = "Kopiuj"), 2500);
+          },
+          { signal },
+        );
+      });
   });
 </script>
 
@@ -256,7 +325,6 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     gap: clamp(3.5rem, 7vw, 5.5rem);
   }
 
-  /* wiersze "etykieta - wartość" */
   .rows {
     margin-top: 1.6rem;
     border-top: 1px solid var(--line);
@@ -278,14 +346,14 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     color: var(--muted);
   }
 
-  .rows .rows__name {
+  .rows .rows-name {
     font: 600 1.15rem/1.2 var(--head);
     text-transform: none;
     letter-spacing: 0;
     color: var(--text);
   }
 
-  .rows .rows__date {
+  .rows .rows-date {
     color: var(--sodium);
     letter-spacing: 0.04em;
   }
@@ -310,7 +378,6 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     font-size: 0.86rem;
   }
 
-  /* opisy do skopiowania */
   .copy {
     margin-top: 1.6rem;
     padding: 1.3rem 1.4rem;
@@ -319,7 +386,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     background: var(--night-2);
   }
 
-  .copy__head {
+  .copy-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -327,11 +394,11 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     gap: 1rem;
   }
 
-  .copy__head h3 {
+  .copy-head h3 {
     font-size: 1.2rem;
   }
 
-  .copy__btn {
+  .copy-btn {
     min-height: 2.5rem;
     padding: 0 1rem;
     font-size: 0.9rem;
@@ -343,14 +410,13 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     color: var(--text-soft);
   }
 
-  .copy__status {
+  .copy-status {
     margin-block: 0.8rem 1.2rem;
     min-height: 1.4rem;
     font-size: 0.88rem;
     color: var(--sodium);
   }
 
-  /* materiały */
   .assets {
     margin-top: 1.6rem;
     list-style: none;
@@ -365,7 +431,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
   }
 
   .asset img,
-  .asset__logo {
+  .asset-logo {
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
@@ -374,17 +440,17 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     transition: border-color 0.2s;
   }
 
-  .asset .asset__poster {
+  .asset .asset-poster {
     object-position: 60% 45%;
   }
 
-  .asset__logo {
+  .asset-logo {
     display: grid;
     place-items: center;
     background: var(--night-2);
   }
 
-  .asset__logo img {
+  .asset-logo img {
     width: 62%;
     aspect-ratio: auto;
     border: 0;
@@ -392,11 +458,11 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
   }
 
   .asset:hover img,
-  .asset:hover .asset__logo {
+  .asset:hover .asset-logo {
     border-color: var(--sodium);
   }
 
-  .asset__label {
+  .asset-label {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
@@ -404,13 +470,13 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     font-weight: 600;
   }
 
-  .asset__label small {
+  .asset-label small {
     margin-left: auto;
     color: var(--muted);
     font-weight: 500;
   }
 
-  .asset__label::after {
+  .asset-label::after {
     content: "↓";
     color: var(--sodium);
   }

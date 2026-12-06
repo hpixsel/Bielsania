@@ -4,14 +4,14 @@ const { title, steam, description, img, logo, url } = Astro.props;
 ---
 
 <article class="game reveal">
-  <a class="game__img" href={"/gry/" + url}>
+  <a class="game-img" href={"/gry/" + url}>
     <img src={img} alt="" loading="lazy" />
-    {logo && <img class="game__logo" src={logo} alt="" />}
+    {logo && <img class="game-logo" src={logo} alt="" />}
   </a>
-  <div class="game__text">
+  <div class="game-text">
     <h2><a href={"/gry/" + url}>{title}</a></h2>
     {description && <p>{description}</p>}
-    <div class="game__btns">
+    <div class="game-btns">
       <a class="btn-ghost" href={"/gry/" + url}>Zobacz grę</a>
       {
         steam && (
@@ -32,7 +32,7 @@ const { title, steam, description, img, logo, url } = Astro.props;
     align-items: center;
   }
 
-  .game__img {
+  .game-img {
     position: relative;
     display: block;
     border-radius: 4px;
@@ -40,25 +40,25 @@ const { title, steam, description, img, logo, url } = Astro.props;
     aspect-ratio: 16 / 9;
   }
 
-  .game__img > img:first-child {
+  .game-img > img:first-child {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .game__img::after {
+  .game-img::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(0deg, rgb(15 12 15 / 0.75), transparent 60%);
   }
 
-  .game__img:hover > img:first-child {
+  .game-img:hover > img:first-child {
     scale: 1.04;
   }
 
-  .game__logo {
+  .game-logo {
     position: absolute;
     left: 1.5rem;
     bottom: 1.3rem;
@@ -80,7 +80,7 @@ const { title, steam, description, img, logo, url } = Astro.props;
     color: var(--text-soft);
   }
 
-  .game__btns {
+  .game-btns {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;

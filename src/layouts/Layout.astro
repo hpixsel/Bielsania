@@ -7,8 +7,6 @@ import CookieBanner from "../components/CookieBanner.astro";
 import { ADS_ID } from "../config";
 import { ClientRouter } from "astro:transitions";
 
-// czcionki z własnego serwera (Fontsource) zamiast Google Fonts - Google nie dostaje adresów IP odwiedzających.
-// Tylko alfabet łaciński + polskie znaki (latin-ext).
 import "@fontsource/chakra-petch/latin-500.css";
 import "@fontsource/chakra-petch/latin-ext-500.css";
 import "@fontsource/chakra-petch/latin-600.css";
@@ -29,7 +27,7 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
-  /** strona z pełnoekranowym hero - menu startuje przezroczyste */
+
   overlayNav?: boolean;
 }
 
@@ -40,8 +38,6 @@ const DEFAULT_IMAGE = "/gry/tsp/TLRF2.png";
 
 const { title, description, image, noindex = false, overlayNav = false } = Astro.props;
 
-// PUBLIC_PREVIEW=1 — wersja do podglądu poza naszą domeną (np. link do pokazania):
-// bez routera przejść (zmienia adres w pasku, czego ramki podglądu nie lubią) i bez Google Ads
 const PREVIEW = import.meta.env.PUBLIC_PREVIEW === "1";
 
 const pageTitle = title ? `${title} – ${SITE_NAME}` : DEFAULT_TITLE;
@@ -92,16 +88,12 @@ const organizationSchema = {
 
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
 
-    <!-- przejścia między podstronami bez przeładowania -->
     {!PREVIEW && <ClientRouter />}
-
 
     {
       ADS_ID && (
         <>
-          <!-- Google Ads z Consent Mode v2 (tryb podstawowy): domyślnie brak zgody,
-               skrypt Google ładuje się dopiero po akceptacji w banerze (CookieBanner.astro).
-               Włączanie/wyłączanie: GOOGLE_ADS_ID w src/config.ts -->
+
           <script is:inline define:vars={{ adsId: ADS_ID }}>
             window.dataLayer = window.dataLayer || [];
             window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
@@ -115,7 +107,6 @@ const organizationSchema = {
               window.bielsaniaLoadAds = function () {
                 if (window.bielsaniaAdsLoaded) return;
                 window.bielsaniaAdsLoaded = true;
-                // tylko pomiar - remarketing i reklamy spersonalizowane zostają wyłączone
                 window.gtag('consent', 'update', {
                   ad_storage: 'granted',
                   ad_user_data: 'granted'
@@ -151,7 +142,7 @@ const organizationSchema = {
 </html>
 
 <style is:global>
-  /* link "Przejdź do treści" - widoczny tylko przy nawigacji klawiaturą */
+
   .skip-link {
     position: fixed;
     top: 0.75rem;
@@ -180,34 +171,33 @@ const organizationSchema = {
   }
 
   :root {
-    /* PRL-owska noc */
-    --night: #0f0c0f; /* tło z brancha adamek-proposal (to samo co na obecnej stronie) */
+
+    --night: #0f0c0f;
     --night-2: #181318;
     --asphalt: #171217;
     --line: rgb(255 255 255 / 0.08);
     --text: #ebe5da;
     --text-soft: rgb(235 229 218 / 0.8);
     --muted: #8d8f96;
-    /* latarnia sodowa */
+
     --sodium: #f4992f;
     --sodium-hi: #ffb14e;
     --sodium-glow: rgb(244 153 47 / 0.13);
-    /* zanikająca czerwień */
+
     --red-glow: rgb(160 24 12 / 0.55);
-    /* skróty - milicyjny chłód */
+
     --cold: #9ab8e6;
     --cold-deep: #08111d;
 
     --head: "Chakra Petch", "IBM Plex Sans", sans-serif;
     --body: "IBM Plex Sans", system-ui, sans-serif;
-    --nav-h: 108px; /* stała wysokość menu na desktopie */
+    --nav-h: 108px;
   }
 
   html {
     scroll-behavior: smooth;
     background: var(--night);
-    /* zawsze rezerwuj miejsce na pasek przewijania - krótkie strony (np. kontakt)
-       nie przesuwają się wtedy w bok przy przełączaniu */
+
     scrollbar-gutter: stable;
   }
 
@@ -277,12 +267,10 @@ const organizationSchema = {
     margin-inline: auto;
   }
 
-  /* stożek światła latarni sodowej nad sekcją */
   .lamp {
     position: relative;
     isolation: isolate;
-    /* stożek jest szerszy/wyższy niż sekcja - przycinamy go, inaczej na telefonie
-       strona rozpycha się w bok, a pod stopką zostaje pusta przestrzeń */
+
     overflow: clip;
   }
 
@@ -304,7 +292,6 @@ const organizationSchema = {
     );
   }
 
-  /* ---------- przyciski: jeden rozmiar, jedna ramka, po najechaniu tylko rozjaśnienie ---------- */
   .btn-sodium,
   .btn-steam,
   .btn-ghost {
@@ -331,7 +318,6 @@ const organizationSchema = {
     height: 20px;
   }
 
-  /* główna akcja - kolor latarni sodowej */
   .btn-sodium {
     background: var(--sodium);
     border-color: var(--sodium);
@@ -343,7 +329,6 @@ const organizationSchema = {
     border-color: var(--sodium-hi);
   }
 
-  /* Steam - w kolorach sklepu Steam (granat #1b2838, akcent #66c0f4) */
   .btn-steam {
     background: #1b2838;
     border-color: #2a475e;
@@ -359,7 +344,6 @@ const organizationSchema = {
     border-color: #66c0f4;
   }
 
-  /* drugorzędna akcja - obrys */
   .btn-ghost {
     background: transparent;
     border-color: rgb(255 255 255 / 0.22);
@@ -371,7 +355,6 @@ const organizationSchema = {
     background: rgb(255 255 255 / 0.05);
   }
 
-  /* link tekstowy w kolorze latarni */
   .link {
     color: var(--sodium);
     text-decoration: none;
@@ -392,7 +375,6 @@ const organizationSchema = {
     color: var(--muted);
   }
 
-  /* nagłówek podstron */
   .page-head {
     padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 4rem);
   }
@@ -404,7 +386,6 @@ const organizationSchema = {
     font-size: 1.08rem;
   }
 
-  /* treść z markdowna */
   .prose {
     color: var(--text-soft);
     max-width: 42em;
@@ -418,7 +399,6 @@ const organizationSchema = {
     color: var(--sodium);
   }
 
-  /* wejścia sekcji */
   .reveal {
     opacity: 0;
     translate: 0 22px;
@@ -454,7 +434,6 @@ const organizationSchema = {
 <script>
   import { onPage } from "../utils/page";
 
-  // wejścia sekcji
   onPage((signal) => {
     const io = new IntersectionObserver(
       (entries) =>
@@ -470,10 +449,8 @@ const organizationSchema = {
     signal.addEventListener("abort", () => io.disconnect());
   });
 
-  // przy nawigacji bez przeładowania gtag nie liczy odsłon sam - wysyłamy je ręcznie
   document.addEventListener("astro:after-swap", () => {
     const w = window as unknown as { gtag?: (...args: unknown[]) => void; bielsaniaAdsLoaded?: boolean };
-    // bez zgody nic nie wysyłamy (inaczej odsłony czekałyby w kolejce i poszły po akceptacji)
     if (!w.bielsaniaAdsLoaded) return;
     w.gtag?.("event", "page_view", { page_location: location.href, page_title: document.title });
   });

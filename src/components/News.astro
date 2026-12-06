@@ -14,7 +14,7 @@ const news = (await getCollection("news"))
     <section class="news lamp">
       <div class="wrap">
         <h2 class="reveal">Aktualności</h2>
-        <div class="news__list">
+        <div class="news-list">
           {news.map((item, i) => {
             const Tag = item.data.link ? "a" : "div";
             return (
@@ -24,11 +24,11 @@ const news = (await getCollection("news"))
                 target={item.data.link ? "_blank" : undefined}
                 rel={item.data.link ? "noopener" : undefined}
               >
-                <div class="item__img">
+                <div class="item-img">
                   <img src={"/news" + item.data.img} alt="" loading="lazy" />
                 </div>
-                <div class="item__text">
-                  <time class="item__date">{romanDate(item.data.added)}</time>
+                <div class="item-text">
+                  <time class="item-date">{romanDate(item.data.added)}</time>
                   <h3>{item.data.title}</h3>
                   <p>{item.body}</p>
                   {item.data.link && <span class="link">Szczegóły</span>}
@@ -48,7 +48,7 @@ const news = (await getCollection("news"))
     padding-block: clamp(4rem, 8vw, 6.5rem);
   }
 
-  .news__list {
+  .news-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 2rem;
@@ -60,29 +60,29 @@ const news = (await getCollection("news"))
     text-decoration: none;
   }
 
-  .item__img {
+  .item-img {
     overflow: hidden;
     border-radius: 4px;
     aspect-ratio: 16 / 9;
     background: var(--night-2);
   }
 
-  .item__img img {
+  .item-img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  a.item:hover .item__img img {
+  a.item:hover .item-img img {
     scale: 1.04;
   }
 
-  .item__text {
+  .item-text {
     padding-top: 1.1rem;
   }
 
-  .item__date {
+  .item-date {
     font: 700 0.92rem/1 var(--body);
     letter-spacing: 0.04em;
     color: var(--sodium);
@@ -107,7 +107,7 @@ const news = (await getCollection("news"))
     align-items: center;
   }
 
-  .item--featured .item__text {
+  .item--featured .item-text {
     padding-top: 0;
   }
 
@@ -121,7 +121,7 @@ const news = (await getCollection("news"))
       gap: 0;
     }
 
-    .item--featured .item__text {
+    .item--featured .item-text {
       padding-top: 1.1rem;
     }
   }

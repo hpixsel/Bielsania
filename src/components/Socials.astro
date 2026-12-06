@@ -5,15 +5,20 @@ const EMAIL = "info@bielsania.com";
 ---
 
 <section class="social lamp" id="kontakt">
-  <div class="wrap social__grid reveal">
-    <div class="social__text">
+  <div class="wrap social-grid reveal">
+    <div class="social-text">
       {heading && <h2>{heading}</h2>}
       <a class="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
       <p class="mail-note">Media, współpraca, targi albo pytanie o grę.</p>
       <p class="support">
         Chcesz nas wesprzeć?
         <a href="https://patronite.pl/Bielsania" target="_blank" rel="noopener">
-          <img src="/svgs/patronite.svg" alt="" width="19" height="24" />Patronite
+          <img
+            src="/svgs/patronite.svg"
+            alt=""
+            width="19"
+            height="24"
+          />Patronite
         </a>
       </p>
     </div>
@@ -22,7 +27,13 @@ const EMAIL = "info@bielsania.com";
       {
         socials.socials.map((s) => (
           <a href={s.link} target="_blank" rel="noopener">
-            <img src={`/socials/${s.img}`} alt={s.name} width="188" height="250" loading="lazy" />
+            <img
+              src={`/socials/${s.img}`}
+              alt={s.name}
+              width="188"
+              height="250"
+              loading="lazy"
+            />
           </a>
         ))
       }
@@ -35,14 +46,14 @@ const EMAIL = "info@bielsania.com";
     padding-block: clamp(2rem, 4vw, 3rem) 0;
   }
 
-  .social__grid {
+  .social-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
 
-  .social__text {
+  .social-text {
     display: grid;
     gap: 0.9rem;
     justify-items: start;
@@ -117,7 +128,7 @@ const EMAIL = "info@bielsania.com";
   }
 
   @media (max-width: 860px) {
-    .social__grid {
+    .social-grid {
       grid-template-columns: 1fr;
     }
 

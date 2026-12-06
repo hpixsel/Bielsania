@@ -1,5 +1,4 @@
 ---
-/* Wezwanie do działania pod sekcją "Czy na pewno?" - odpowiada na jej pytanie */
 import Steam from "./icons/Steam.astro";
 const { game } = Astro.props;
 const logo = game.data.logo ? "/gry" + game.data.logo : undefined;
@@ -7,14 +6,22 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
 ---
 
 <section class="cta lamp">
-  <div class="wrap cta__grid reveal">
-    <div class="cta__text">
+  <div class="wrap cta-grid reveal">
+    <div class="cta-text">
       <h2>Sprawdź sam, ile w tym prawdy</h2>
-      <p>Dodaj Turbo Liar do listy życzeń na Steamie. W dniu premiery Steam da Ci znać.</p>
-      <div class="cta__btns">
+      <p>
+        Dodaj Turbo Liar do listy życzeń na Steamie. W dniu premiery Steam da Ci
+        znać.
+      </p>
+      <div class="cta-btns">
         {
           game.data.steam && (
-            <a class="btn-steam" href={game.data.steam} target="_blank" rel="noopener">
+            <a
+              class="btn-steam"
+              href={game.data.steam}
+              target="_blank"
+              rel="noopener"
+            >
               <Steam /> Dodaj do listy życzeń
             </a>
           )
@@ -23,7 +30,6 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
       </div>
     </div>
 
-    <!-- kapsuła gry jak w sklepie Steam -->
     <a
       class="capsule"
       href={game.data.steam ?? "/gry/" + game.slug}
@@ -31,9 +37,20 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
       rel={game.data.steam ? "noopener" : undefined}
       aria-label={`${game.data.title} na Steamie`}
     >
-      <img class="capsule__bg" src={image} alt="" loading="lazy" />
-      {logo && <img class="capsule__logo" src={logo} alt="" width="1400" height="375" loading="lazy" />}
-      <span class="capsule__tag"><Steam size={16} /> Steam</span>
+      <img class="capsule-bg" src={image} alt="" loading="lazy" />
+      {
+        logo && (
+          <img
+            class="capsule-logo"
+            src={logo}
+            alt=""
+            width="1400"
+            height="375"
+            loading="lazy"
+          />
+        )
+      }
+      <span class="capsule-tag"><Steam size={16} /> Steam</span>
     </a>
   </div>
 </section>
@@ -44,14 +61,14 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
     padding-block: clamp(4.5rem, 9vw, 7rem) clamp(2rem, 4vw, 3rem);
   }
 
-  .cta__grid {
+  .cta-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
 
-  .cta__text {
+  .cta-text {
     display: grid;
     gap: 1.2rem;
     justify-items: start;
@@ -62,7 +79,7 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
     max-width: 30em;
   }
 
-  .cta__btns {
+  .cta-btns {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
@@ -86,7 +103,7 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
     border-color: #66c0f4;
   }
 
-  .capsule__bg {
+  .capsule-bg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -97,16 +114,16 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
     transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  .capsule:hover .capsule__bg {
+  .capsule:hover .capsule-bg {
     scale: 1.05;
   }
 
-  .capsule__logo {
+  .capsule-logo {
     width: 72%;
     filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.8));
   }
 
-  .capsule__tag {
+  .capsule-tag {
     position: absolute;
     right: 0.8rem;
     bottom: 0.7rem;
@@ -120,12 +137,12 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
     font: 600 0.78rem/1 var(--body);
   }
 
-  .capsule__tag :global(svg) {
+  .capsule-tag :global(svg) {
     color: #66c0f4;
   }
 
   @media (max-width: 860px) {
-    .cta__grid {
+    .cta-grid {
       grid-template-columns: 1fr;
     }
   }

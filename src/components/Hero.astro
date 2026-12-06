@@ -8,18 +8,44 @@ const INTRO_SKIP = 6;
 ---
 
 <section class="hero">
-  <!-- pierwsze ~5 s filmu to plansza z logo - zaczynamy od rozgrywki i do niej wracamy -->
-  <video class="hero__media" id="heroVideo" src={`/hero.webm#t=${INTRO_SKIP}`} poster={poster} autoplay muted playsinline preload="auto"></video>
-  <img class="hero__media hero__still" src={poster} alt="" />
-  <div class="hero__content">
+  <video
+    class="hero-media"
+    id="heroVideo"
+    src={`/hero.webm#t=${INTRO_SKIP}`}
+    poster={poster}
+    autoplay
+    muted
+    playsinline
+    preload="auto"></video>
+  <img class="hero-media hero-still" src={poster} alt="" />
+  <div class="hero-content">
     <h1>
-      {logo ? <img class="hero__logo" src={logo} alt={game.data.title} width="1400" height="375" /> : game.data.title}
+      {
+        logo ? (
+          <img
+            class="hero-logo"
+            src={logo}
+            alt={game.data.title}
+            width="1400"
+            height="375"
+          />
+        ) : (
+          game.data.title
+        )
+      }
     </h1>
-    <p class="hero__tagline">Historia, która z&nbsp;każdym kilometrem odjeżdża od prawdy</p>
-    <div class="hero__btns">
+    <p class="hero-tagline">
+      Historia, która z&nbsp;każdym kilometrem odjeżdża od prawdy
+    </p>
+    <div class="hero-btns">
       {
         game.data.steam && (
-          <a class="btn-steam" href={game.data.steam} target="_blank" rel="noopener">
+          <a
+            class="btn-steam"
+            href={game.data.steam}
+            target="_blank"
+            rel="noopener"
+          >
             <Steam /> Dodaj do listy życzeń
           </a>
         )
@@ -64,7 +90,7 @@ const INTRO_SKIP = 6;
     overflow: hidden;
   }
 
-  .hero__media {
+  .hero-media {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -73,33 +99,42 @@ const INTRO_SKIP = 6;
     z-index: -2;
   }
 
-  .hero__still {
+  .hero-still {
     display: none;
   }
 
-  /* kontrast: przyciemnienie całości + ciemna plama pod tekstem */
   .hero::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(60% 55% at 50% 78%, rgb(15 12 15 / 0.78), transparent 75%),
-      linear-gradient(0deg, var(--night) 0%, rgb(15 12 15 / 0.35) 40%, rgb(15 12 15 / 0.25) 70%, rgb(15 12 15 / 0.75) 100%);
+      radial-gradient(
+        60% 55% at 50% 78%,
+        rgb(15 12 15 / 0.78),
+        transparent 75%
+      ),
+      linear-gradient(
+        0deg,
+        var(--night) 0%,
+        rgb(15 12 15 / 0.35) 40%,
+        rgb(15 12 15 / 0.25) 70%,
+        rgb(15 12 15 / 0.75) 100%
+      );
   }
 
-  .hero__content {
+  .hero-content {
     width: min(1160px, 100% - 2.5rem);
   }
 
-  .hero__logo {
+  .hero-logo {
     width: min(600px, 86vw);
     height: auto;
     margin-inline: auto;
     filter: drop-shadow(0 6px 30px rgb(0 0 0 / 0.85));
   }
 
-  .hero__tagline {
+  .hero-tagline {
     margin-top: 1.3rem;
     font: 500 clamp(1.15rem, 1.7vw, 1.45rem) / 1.4 var(--body);
     text-wrap: balance;
@@ -107,7 +142,7 @@ const INTRO_SKIP = 6;
     text-shadow: 0 2px 20px rgb(0 0 0 / 0.95);
   }
 
-  .hero__btns {
+  .hero-btns {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -115,17 +150,17 @@ const INTRO_SKIP = 6;
     margin-top: 2rem;
   }
 
-  .hero__btns .btn-ghost {
+  .hero-btns .btn-ghost {
     background: rgb(15 12 15 / 0.35);
     backdrop-filter: blur(6px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    video.hero__media {
+    video.hero-media {
       display: none;
     }
 
-    .hero__still {
+    .hero-still {
       display: block;
     }
   }

@@ -1,23 +1,22 @@
 ---
-/*
- * Świat opowieści Józka: plakat Józka z maluchem pod latarnią na całą szerokość,
- * tekst po lewej na ciemnym niebie. Tło delikatnie przesuwa się przy przewijaniu.
- */
 const { game } = Astro.props;
-const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.imgs[0];
+const bg = game.data.poster
+  ? "/gry" + game.data.poster
+  : "/gry" + game.data.imgs[0];
 ---
 
 <section class="story" id="gra" data-story>
-  <img class="story__bg" src={bg} alt="" loading="lazy" />
-  <div class="wrap story__inner">
-    <div class="story__text reveal">
+  <img class="story-bg" src={bg} alt="" loading="lazy" />
+  <div class="wrap story-inner">
+    <div class="story-text reveal">
       <blockquote>
         <h2>„Za komuny było lepiej”</h2>
         <cite>- Józek Środa</cite>
       </blockquote>
       <p>
-        Bielsko-Biała, lata 70. i 80. Przy wigilijnym stole Józek Środa opowiada wnukowi, jak wyglądało życie za
-        komuny. Z czasem jego historie coraz bardziej odbiegają od rzeczywistości - nie ma w nich miejsca na nic
+        Bielsko-Biała, lata 70. i 80. Przy wigilijnym stole Józek Środa opowiada
+        wnukowi, jak wyglądało życie za komuny. Z czasem jego historie coraz
+        bardziej odbiegają od rzeczywistości - nie ma w nich miejsca na nic
         nudnego ani smutnego.
       </p>
       <a class="link" href={"/gry/" + game.slug}>Więcej o grze</a>
@@ -28,7 +27,6 @@ const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.img
 <script>
   import { onPage } from "../utils/page";
 
-  // delikatna paralaksa tła
   onPage((signal) => {
     const sec = document.querySelector<HTMLElement>("[data-story]");
     if (!sec || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -65,8 +63,7 @@ const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.img
     padding-block: clamp(4rem, 8vw, 6rem);
   }
 
-  /* plakat zajmuje prawą połowę sekcji i płynnie przechodzi w tło po lewej - widać całą scenę */
-  .story__bg {
+  .story-bg {
     position: absolute;
     top: -8%;
     right: 0;
@@ -81,16 +78,21 @@ const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.img
     mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
   }
 
-  /* wtopienie w tło u góry i na dole */
   .story::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, var(--night) 0%, transparent 18%, transparent 82%, var(--night) 100%);
+    background: linear-gradient(
+      180deg,
+      var(--night) 0%,
+      transparent 18%,
+      transparent 82%,
+      var(--night) 100%
+    );
   }
 
-  .story__text {
+  .story-text {
     max-width: 34rem;
     display: grid;
     gap: 1.3rem;
@@ -120,7 +122,7 @@ const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.img
       min-height: 640px;
     }
 
-    .story__bg {
+    .story-bg {
       width: 100%;
       object-position: 68% 50%;
       -webkit-mask-image: none;
@@ -129,13 +131,18 @@ const bg = game.data.poster ? "/gry" + game.data.poster : "/gry" + game.data.img
 
     .story::after {
       background:
-        linear-gradient(0deg, rgb(15 12 15 / 0.95) 30%, rgb(15 12 15 / 0.4) 65%, rgb(15 12 15 / 0.2)),
+        linear-gradient(
+          0deg,
+          rgb(15 12 15 / 0.95) 30%,
+          rgb(15 12 15 / 0.4) 65%,
+          rgb(15 12 15 / 0.2)
+        ),
         linear-gradient(180deg, var(--night) 0%, transparent 15%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .story__bg {
+    .story-bg {
       transform: none;
     }
   }
