@@ -115,17 +115,17 @@ const organizationSchema = {
               window.bielsaniaLoadAds = function () {
                 if (window.bielsaniaAdsLoaded) return;
                 window.bielsaniaAdsLoaded = true;
+                // tylko pomiar - remarketing i reklamy spersonalizowane zostają wyłączone
                 window.gtag('consent', 'update', {
                   ad_storage: 'granted',
-                  ad_user_data: 'granted',
-                  ad_personalization: 'granted'
+                  ad_user_data: 'granted'
                 });
                 var s = document.createElement('script');
                 s.async = true;
                 s.src = 'https://www.googletagmanager.com/gtag/js?id=' + adsId;
                 document.head.appendChild(s);
                 window.gtag('js', new Date());
-                window.gtag('config', adsId);
+                window.gtag('config', adsId, { allow_ad_personalization_signals: false });
               };
               try {
                 if (localStorage.getItem('cookie-consent') === 'granted') window.bielsaniaLoadAds();
