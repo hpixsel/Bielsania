@@ -1,0 +1,12 @@
+services:
+  astro-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bielsania-astro-nginx
+    restart: unless-stopped
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
