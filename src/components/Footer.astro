@@ -1,4 +1,6 @@
 ---
+import { ADS_ID } from "../config";
+
 const year = new Date().getFullYear();
 ---
 
@@ -12,7 +14,14 @@ const year = new Date().getFullYear();
         <a href="/kontakt">Kontakt</a>
         <a href="/presskit">Press kit</a>
       </nav>
-      <span class="copy">© {year} Bielsania. Wszelkie prawa zastrzeżone.</span>
+      <span class="copy">
+        © {year} Bielsania. Wszelkie prawa zastrzeżone.
+        <span class="legal">
+          <a href="/polityka-prywatnosci">Polityka prywatności</a>
+          <a href="/polityka-cookies">Polityka cookies</a>
+          {ADS_ID && <button type="button" data-cookie-settings>Ustawienia cookies</button>}
+        </span>
+      </span>
       <span class="end">
         <span>
           Stronę wykonali <a href="https://adamusdev.pl" target="_blank" rel="noopener">AdamusDEV</a> i
@@ -61,13 +70,31 @@ const year = new Date().getFullYear();
     text-align: center;
   }
 
-  a {
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.2rem;
+    margin-top: 0.3rem;
+  }
+
+  a,
+  .legal button {
     color: var(--muted);
     text-decoration: none;
     transition: color 0.2s;
   }
 
-  a:hover {
+  .legal button {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  a:hover,
+  .legal button:hover {
     color: var(--text);
   }
 
@@ -101,6 +128,10 @@ const year = new Date().getFullYear();
 
     .copy {
       text-align: left;
+    }
+
+    .legal {
+      justify-content: flex-start;
     }
   }
 </style>

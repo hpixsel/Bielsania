@@ -3,7 +3,26 @@ import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
 import Lightbox from "../components/Lightbox.astro";
 import EasterEgg from "../components/EasterEgg.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import { ADS_ID } from "../config";
 import { ClientRouter } from "astro:transitions";
+
+// czcionki z własnego serwera (Fontsource) zamiast Google Fonts - Google nie dostaje adresów IP odwiedzających.
+// Tylko alfabet łaciński + polskie znaki (latin-ext).
+import "@fontsource/chakra-petch/latin-500.css";
+import "@fontsource/chakra-petch/latin-ext-500.css";
+import "@fontsource/chakra-petch/latin-600.css";
+import "@fontsource/chakra-petch/latin-ext-600.css";
+import "@fontsource/chakra-petch/latin-700.css";
+import "@fontsource/chakra-petch/latin-ext-700.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-ext-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-ext-600.css";
+import "@fontsource/ibm-plex-sans/latin-700.css";
+import "@fontsource/ibm-plex-sans/latin-ext-700.css";
 
 interface Props {
   title?: string;
@@ -76,23 +95,42 @@ const organizationSchema = {
     <!-- przejścia między podstronami bez przeładowania -->
     {!PREVIEW && <ClientRouter />}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
 
     {
-      !PREVIEW && (
+      ADS_ID && (
         <>
-          <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17965673438" />
-          <script is:inline>
+          <!-- Google Ads z Consent Mode v2 (tryb podstawowy): domyślnie brak zgody,
+               skrypt Google ładuje się dopiero po akceptacji w banerze (CookieBanner.astro).
+               Włączanie/wyłączanie: GOOGLE_ADS_ID w src/config.ts -->
+          <script is:inline define:vars={{ adsId: ADS_ID }}>
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-
-            gtag('config', 'AW-17965673438');
+            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            if (!window.bielsaniaLoadAds) {
+              window.gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied'
+              });
+              window.bielsaniaLoadAds = function () {
+                if (window.bielsaniaAdsLoaded) return;
+                window.bielsaniaAdsLoaded = true;
+                window.gtag('consent', 'update', {
+                  ad_storage: 'granted',
+                  ad_user_data: 'granted',
+                  ad_personalization: 'granted'
+                });
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=' + adsId;
+                document.head.appendChild(s);
+                window.gtag('js', new Date());
+                window.gtag('config', adsId);
+              };
+              try {
+                if (localStorage.getItem('cookie-consent') === 'granted') window.bielsaniaLoadAds();
+              } catch (e) {}
+            }
           </script>
         </>
       )
@@ -108,6 +146,7 @@ const organizationSchema = {
     <Footer />
     <Lightbox />
     <EasterEgg />
+    {ADS_ID && <CookieBanner />}
   </body>
 </html>
 
@@ -433,7 +472,9 @@ const organizationSchema = {
 
   // przy nawigacji bez przeładowania gtag nie liczy odsłon sam - wysyłamy je ręcznie
   document.addEventListener("astro:after-swap", () => {
-    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void; bielsaniaAdsLoaded?: boolean };
+    // bez zgody nic nie wysyłamy (inaczej odsłony czekałyby w kolejce i poszły po akceptacji)
+    if (!w.bielsaniaAdsLoaded) return;
     w.gtag?.("event", "page_view", { page_location: location.href, page_title: document.title });
   });
 </script>

@@ -58,6 +58,10 @@ import socials from "../components/socials.json";
       <input type="text" name="_honey" style="display:none" />
       <input type="hidden" name="_template" value="box" />
       <input type="hidden" name="_next" value="https://entertainment.bielsania.pl/wyslane/" />
+      <p class="consent">
+        Wysyłając wiadomość, przekazujesz nam swoje dane, żebyśmy mogli odpowiedzieć. Szczegóły w
+        <a href="/polityka-prywatnosci">Polityce prywatności</a>.
+      </p>
       <button class="btn-sodium" type="submit">Wyślij wiadomość</button>
     </form>
   </div>
@@ -183,6 +187,15 @@ import socials from "../components/socials.json";
   textarea:focus {
     outline: none;
     border-color: var(--sodium);
+  }
+
+  .consent {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .consent a {
+    color: var(--sodium);
   }
 
   button {

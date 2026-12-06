@@ -1,0 +1,75 @@
+---
+// Wspólny wygląd stron z dokumentami (polityka prywatności, polityka cookies)
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** data ostatniej zmiany dokumentu, np. "6 grudnia 2026" */
+  updated: string;
+}
+
+const { title, description, updated } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <header class="page-head lamp">
+    <div class="wrap">
+      <h1>{title}</h1>
+      <p>Ostatnia aktualizacja: {updated}</p>
+    </div>
+  </header>
+
+  <article class="wrap prose legal">
+    <slot />
+  </article>
+</Layout>
+
+<style>
+  .legal :global(h2) {
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    color: var(--text);
+    margin-top: 2.4em;
+  }
+
+  .legal :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .legal :global(ul),
+  .legal :global(ol) {
+    padding-left: 1.3em;
+  }
+
+  .legal :global(li + li) {
+    margin-top: 0.4em;
+  }
+
+  .legal :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .legal :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .legal :global(th),
+  .legal :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .legal :global(th) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .legal :global(.table-scroll) {
+    overflow-x: auto;
+  }
+</style>
