@@ -1,5 +1,6 @@
 ---
 import Steam from "./icons/Steam.astro";
+import { t } from "../i18n";
 
 const { game } = Astro.props;
 const logo = game.data.logo ? "/gry" + game.data.logo : undefined;
@@ -35,7 +36,7 @@ const INTRO_SKIP = 6;
       }
     </h1>
     <p class="hero-tagline">
-      Historia, która z&nbsp;każdym kilometrem odjeżdża od prawdy
+      {t.hero.tagline}
     </p>
     <div class="hero-btns">
       {
@@ -46,11 +47,11 @@ const INTRO_SKIP = 6;
             target="_blank"
             rel="noopener"
           >
-            <Steam /> Dodaj do listy życzeń
+            <Steam /> {t.common.wishlist}
           </a>
         )
       }
-      <a class="btn-ghost" href="/zespol">Poznaj studio</a>
+      <a class="btn-ghost" href="/zespol">{t.hero.meetStudio}</a>
     </div>
   </div>
 </section>

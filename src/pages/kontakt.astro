@@ -1,28 +1,24 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import socials from "../components/socials.json";
+import { SITES, LANG, t } from "../i18n";
+
+const c = t.pages.contact;
 ---
 
-<Layout
-  title="Kontakt"
-  description="Skontaktuj się z Bielsania Entertainment – napisz do nas w sprawie współpracy, mediów lub pytań o nasze gry."
->
+<Layout title={c.title} description={c.description}>
   <div class="page-head lamp">
     <div class="wrap contact">
       <div class="contact-intro">
-        <h1>Kontakt</h1>
-        <p>
-          Media, współpraca, targi albo po prostu pytanie o grę - napisz,
-          odpowiemy najszybciej, jak się da.
-        </p>
+        <h1>{c.title}</h1>
+        <p>{c.intro}</p>
         <a class="mail" href="mailto:info@bielsania.com">info@bielsania.com</a>
         <p class="press">
-          Piszesz o nas? Opisy, logo i zrzuty ekranu są w <a href="/presskit"
-            >press kicie</a
-          >.
+          {c.pressBefore}
+          <a href="/presskit">{c.pressLink}</a>.
         </p>
         <div class="channels">
-          <h2>Znajdziesz nas też tu</h2>
+          <h2>{c.alsoHere}</h2>
           <ul>
             {
               socials.socials.map((s) => (
@@ -57,36 +53,41 @@ import socials from "../components/socials.json";
         method="POST"
       >
         <label>
-          Tytuł wiadomości
-          <input type="text" name="Tytuł" required />
+          {c.subject}
+          <input type="text" name={c.subjectField} required />
         </label>
         <div class="row">
           <label>
-            Imię
-            <input type="text" name="Imię" required autocomplete="given-name" />
+            {c.name}
+            <input
+              type="text"
+              name={c.nameField}
+              required
+              autocomplete="given-name"
+            />
           </label>
           <label>
-            E-mail
-            <input type="email" name="Email" required autocomplete="email" />
+            {c.email}
+            <input
+              type="email"
+              name={c.emailField}
+              required
+              autocomplete="email"
+            />
           </label>
         </div>
         <label>
-          Wiadomość
-          <textarea name="Wiadomość" rows="7"></textarea>
+          {c.message}
+          <textarea name={c.messageField} rows="7"></textarea>
         </label>
         <input type="text" name="_honey" style="display:none" />
         <input type="hidden" name="_template" value="box" />
-        <input
-          type="hidden"
-          name="_next"
-          value="https://entertainment.bielsania.pl/wyslane/"
-        />
+        <input type="hidden" name="_next" value={`${SITES[LANG]}/wyslane/`} />
         <p class="consent">
-          Wysyłając wiadomość, przekazujesz nam swoje dane, żebyśmy mogli
-          odpowiedzieć. Szczegóły w
-          <a href="/polityka-prywatnosci">Polityce prywatności</a>.
+          {c.consentBefore}
+          <a href="/polityka-prywatnosci">{c.consentLink}</a>.
         </p>
-        <button class="btn-sodium" type="submit">Wyślij wiadomość</button>
+        <button class="btn-sodium" type="submit">{c.send}</button>
       </form>
     </div>
   </div>

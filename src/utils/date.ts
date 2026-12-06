@@ -1,3 +1,5 @@
+import { LANG } from "../i18n";
+
 const ROMAN = [
   "I",
   "II",
@@ -13,14 +15,32 @@ const ROMAN = [
   "XII",
 ];
 
-export function romanMonthYear(ts: number): string {
+const MONTHS_EN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+const monthName = (month: number) =>
+  LANG === "en" ? MONTHS_EN[month] : ROMAN[month];
+
+export function formatMonthYear(ts: number): string {
   const d = new Date(ts);
-  return `${ROMAN[d.getMonth()]} ${d.getFullYear()}`;
+  return `${monthName(d.getMonth())} ${d.getFullYear()}`;
 }
 
-export function romanDate(ts: number): string {
+export function formatDate(ts: number): string {
   const d = new Date(ts);
-  return `${d.getDate()} ${ROMAN[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${monthName(d.getMonth())} ${d.getFullYear()}`;
 }
 
 export function year(ts: number): number {

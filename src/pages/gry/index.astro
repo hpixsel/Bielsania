@@ -1,20 +1,18 @@
 ---
-import { getCollection } from "astro:content";
+import { getLocalized } from "../../i18n/content";
 import Game from "../../components/Game.astro";
 import Layout from "../../layouts/Layout.astro";
+import { t } from "../../i18n";
 
-const games = (await getCollection("games")).sort(
+const games = (await getLocalized("games")).sort(
   (a, b) => b.data.added - a.data.added,
 );
 ---
 
-<Layout
-  title="Nasze Gry"
-  description="Zobacz gry tworzone przez Bielsania Entertainment – niezależne studio gier z Bielska-Białej."
->
+<Layout title={t.pages.games.title} description={t.pages.games.description}>
   <header class="page-head lamp">
     <div class="wrap">
-      <h1>Nasze gry</h1>
+      <h1>{t.pages.games.heading}</h1>
     </div>
   </header>
   <div class="wrap list">

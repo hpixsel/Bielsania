@@ -1,11 +1,18 @@
-<dialog class="lightbox" id="lightbox" aria-label="Podgląd zdjęcia">
-  <button class="lightbox-close" aria-label="Zamknij">×</button>
-  <button class="lightbox-nav lightbox-prev" aria-label="Poprzednie">‹</button
+---
+import { t } from "../i18n";
+---
+
+<dialog class="lightbox" id="lightbox" aria-label={t.lightbox.label}>
+  <button class="lightbox-close" aria-label={t.lightbox.close}>×</button>
+  <button class="lightbox-nav lightbox-prev" aria-label={t.lightbox.previous}
+    >‹</button
   >
   <div class="lightbox-stage">
     <img alt="" />
   </div>
-  <button class="lightbox-nav lightbox-next" aria-label="Następne">›</button>
+  <button class="lightbox-nav lightbox-next" aria-label={t.lightbox.next}
+    >›</button
+  >
   <p class="lightbox-count" aria-live="polite"></p>
 </dialog>
 
@@ -81,9 +88,7 @@
     dlg
       .querySelector(".lightbox-prev")!
       .addEventListener("click", () => go(-1));
-    dlg
-      .querySelector(".lightbox-next")!
-      .addEventListener("click", () => go(1));
+    dlg.querySelector(".lightbox-next")!.addEventListener("click", () => go(1));
     dlg.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t === dlg || t.classList.contains("lightbox-stage")) dlg.close();

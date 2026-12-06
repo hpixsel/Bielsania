@@ -1,4 +1,6 @@
 ---
+import { t } from "../i18n";
+
 interface Props {
   warm: string;
   cold: string;
@@ -21,11 +23,8 @@ const { warm, cold, video } = Astro.props;
     }
   </div>
   <div class="wrap shortcut-text">
-    <h2>Czy na pewno?</h2>
-    <p>
-      Jego świat skrywa wspomnienia, o których był przekonany, że dawno zostały
-      wymazane.
-    </p>
+    <h2>{t.shortcut.title}</h2>
+    <p>{t.shortcut.text}</p>
   </div>
 </section>
 

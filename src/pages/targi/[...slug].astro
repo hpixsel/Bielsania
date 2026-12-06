@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
+import { getLocalized } from "../../i18n/content";
 import TargiLayout from "../../layouts/TargiLayout.astro";
 
 export async function getStaticPaths() {
-  const targiEntries = await getCollection("targi");
+  const targiEntries = await getLocalized("targi");
   return targiEntries.map((entry) => ({
     params: { slug: entry.slug },
     props: { entry },

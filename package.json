@@ -5,9 +5,13 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && npm run build:pl && npm run build:en",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "dev:en": "PUBLIC_LANG=en astro dev",
+    "check": "astro check",
+    "build:pl": "PUBLIC_LANG=pl astro build",
+    "build:en": "PUBLIC_LANG=en astro build"
   },
   "dependencies": {
     "@astrojs/check": "^0.8.2",

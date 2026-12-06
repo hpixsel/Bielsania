@@ -1,4 +1,6 @@
 ---
+import { t } from "../i18n";
+
 const { body: rawBody, data, slug } = Astro.props;
 const body: string = rawBody ?? "";
 
@@ -19,7 +21,9 @@ function excerpt(text: string, max = 170): string {
     {data.nickname && <span class="nick">@{data.nickname}</span>}
     <p class="role">{data.role.join(" · ")}</p>
     {body.trim() && <p class="bio">{excerpt(body)}</p>}
-    <span class="more">Profil <span aria-hidden="true">→</span></span>
+    <span class="more"
+      >{t.person.profile} <span aria-hidden="true">→</span></span
+    >
   </div>
 </a>
 

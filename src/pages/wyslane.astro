@@ -1,15 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { t } from "../i18n";
+
+const c = t.pages.sent;
 ---
 
-<Layout title="Wiadomość wysłana" noindex>
+<Layout title={c.title} noindex>
   <div class="wrap message lamp">
-    <h1>Dziękujemy za wiadomość</h1>
-    <p>
-      Twoja wiadomość została wysłana. Postaramy się odpowiedzieć najszybciej,
-      jak to tylko możliwe.
-    </p>
-    <a class="btn-ghost" href="/">Powrót do strony głównej</a>
+    <h1>{c.heading}</h1>
+    <p>{c.text}</p>
+    <a class="btn-ghost" href="/">{c.back}</a>
   </div>
 </Layout>
 

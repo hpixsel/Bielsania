@@ -3,17 +3,18 @@ import Layout from "./Layout.astro";
 import PersonGame from "../components/PersonGame.astro";
 import StoreGallery from "../components/StoreGallery.astro";
 import Steam from "../components/icons/Steam.astro";
-import { getCollection } from "astro:content";
-import { romanMonthYear, targThumb } from "../utils/date";
+import { t } from "../i18n";
+import { getLocalized } from "../i18n/content";
+import { formatMonthYear, targThumb } from "../utils/date";
 
 const { frontmatter } = Astro.props;
 const video: string | undefined = frontmatter.video;
 const INTRO_SKIP = 6;
-const events = (await getCollection("targi"))
+const events = (await getLocalized("targi"))
   .sort((a, b) => b.data.date - a.data.date)
   .slice(0, 3);
 const teamSlugs = new Map(
-  (await getCollection("team")).map((t) => [t.data.name, t.slug]),
+  (await getLocalized("team")).map((member) => [member.data.name, member.slug]),
 );
 
 const imgs: string[] = frontmatter.imgs.map((i: string) => "/gry" + i);
@@ -87,7 +88,7 @@ const videoGameSchema = {
               target="_blank"
               rel="noopener"
             >
-              <Steam /> Dodaj do listy życzeń
+              <Steam /> {t.common.wishlist}
             </a>
           )
         }
@@ -113,19 +114,25 @@ const videoGameSchema = {
         <StoreGallery imgs={imgs} title={frontmatter.title} />
 
         <aside class="store-info">
-          <h2>O grze</h2>
+          <h2>{t.gameLayout.aboutGame}</h2>
           <div class="prose store-desc">
             <slot />
           </div>
           <dl class="store-meta">
             <div>
-              <dt>Status</dt>
-              <dd>{frontmatter.inDevelopment ? "W produkcji" : "Dostępna"}</dd>
+              <dt>{t.gameLayout.status}</dt>
+              <dd>
+                {
+                  frontmatter.inDevelopment
+                    ? t.common.inDevelopment
+                    : t.gameLayout.available
+                }
+              </dd>
             </div>
             {
               frontmatter.steam && (
                 <div>
-                  <dt>Platforma</dt>
+                  <dt>{t.gameLayout.platform}</dt>
                   <dd>PC (Steam)</dd>
                 </div>
               )
@@ -140,7 +147,7 @@ const videoGameSchema = {
     video && (
       <section class="gameplay lamp">
         <div class="wrap">
-          <h2 class="reveal">Z rozgrywki</h2>
+          <h2 class="reveal">{t.gameLayout.gameplay}</h2>
           <div class="gameplay-player reveal">
             <video
               src={video}
@@ -160,9 +167,9 @@ const videoGameSchema = {
       <section class="played">
         <div class="wrap">
           <div class="played-head reveal">
-            <h2>Gdzie można było zagrać</h2>
+            <h2>{t.gameLayout.whereToPlay}</h2>
             <a class="link" href="/targi">
-              Wszystkie targi
+              {t.gameLayout.allFairs}
             </a>
           </div>
           <div class="played-list reveal">
@@ -173,8 +180,10 @@ const videoGameSchema = {
                 )}
                 <span class="ev-text">
                   <b>{e.data.name.replace(/\s\d{4}$/, "")}</b>
-                  <time>{romanMonthYear(e.data.date)}</time>
-                  <small>{e.data.location.replace(/,\s*Polska$/, "")}</small>
+                  <time>{formatMonthYear(e.data.date)}</time>
+                  <small>
+                    {e.data.location.replace(t.common.countrySuffix, "")}
+                  </small>
                 </span>
               </a>
             ))}
@@ -188,14 +197,14 @@ const videoGameSchema = {
     frontmatter.team?.length > 0 && (
       <section class="credits lamp">
         <div class="wrap">
-          <h2 class="reveal">Twórcy</h2>
+          <h2 class="reveal">{t.gameLayout.credits}</h2>
           <div class="credits-list reveal">
             {frontmatter.team.map((person: any) => (
               <PersonGame {...person} slug={teamSlugs.get(person.name)} />
             ))}
           </div>
           <a class="link" href="/zespol">
-            Poznaj zespół
+            {t.gameLayout.meetTeam}
           </a>
         </div>
       </section>
@@ -212,7 +221,7 @@ const videoGameSchema = {
             target="_blank"
             rel="noopener"
           >
-            <Steam /> {frontmatter.title} na Steamie
+            <Steam /> {t.common.steamPage(frontmatter.title)}
           </a>
         </div>
       </section>

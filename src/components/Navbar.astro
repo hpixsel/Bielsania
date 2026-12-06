@@ -1,15 +1,18 @@
 ---
+import { OTHER_LANG, t, otherLangUrl } from "../i18n";
+
 const { overlay = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "");
 
 const left = [
-  { href: "/zespol", label: "O nas" },
-  { href: "/gry", label: "Gry" },
+  { href: "/zespol", label: t.nav.about },
+  { href: "/gry", label: t.nav.games },
 ];
 const right = [
-  { href: "/targi", label: "Targi" },
-  { href: "/kontakt", label: "Kontakt" },
+  { href: "/targi", label: t.nav.fairs },
+  { href: "/kontakt", label: t.nav.contact },
 ];
+const switchUrl = otherLangUrl(Astro.url.pathname);
 const isActive = (href: string) => path === href || path.startsWith(href + "/");
 ---
 
@@ -26,7 +29,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
         ))
       }
     </ul>
-    <a class="nav-logo" href="/" aria-label="Bielsania - strona główna">
+    <a class="nav-logo" href="/" aria-label={t.nav.home}>
       <img src="/logo.svg" alt="Bielsania" width="114" height="38" />
     </a>
     <ul>
@@ -40,17 +43,25 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
         ))
       }
     </ul>
+    <a
+      class="nav-lang"
+      href={switchUrl}
+      hreflang={OTHER_LANG}
+      lang={OTHER_LANG}
+      aria-label={t.nav.languageLabel}
+      data-astro-reload>{t.nav.languageCode}</a
+    >
     <button
       class="nav-burger"
       id="burger"
-      aria-label="Menu"
+      aria-label={t.nav.menu}
       aria-expanded="false"
       aria-controls="mnav"
     >
       <span></span><span></span>
     </button>
   </div>
-  <nav class="nav-mobile" id="mnav" aria-label="Menu mobilne" inert>
+  <nav class="nav-mobile" id="mnav" aria-label={t.nav.mobileMenu} inert>
     <div class="nav-mobile-inner">
       {
         [...left, ...right].map((l) => (
@@ -196,6 +207,29 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     color: var(--sodium-hi);
   }
 
+  .nav-lang {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: 600 0.85rem/1 var(--head);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    color: rgb(235 229 218 / 0.85);
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .nav-lang:hover {
+    color: var(--sodium-hi);
+    border-color: rgb(244 153 47 / 0.5);
+  }
+
   .nav-logo img {
     height: 58px;
     width: auto;
@@ -273,6 +307,10 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
     .nav-burger {
       display: block;
       grid-column: 3;
+    }
+
+    .nav-lang {
+      right: 52px;
     }
 
     .nav.menu-open {

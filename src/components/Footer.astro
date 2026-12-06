@@ -1,5 +1,6 @@
 ---
 import { ADS_ID } from "../config";
+import { t } from "../i18n";
 
 const year = new Date().getFullYear();
 ---
@@ -7,22 +8,22 @@ const year = new Date().getFullYear();
 <footer class="footer-wrap">
   <div class="wrap">
     <div class="footer">
-      <nav aria-label="Stopka">
-        <a href="/zespol">O nas</a>
-        <a href="/gry">Gry</a>
-        <a href="/targi">Targi</a>
-        <a href="/kontakt">Kontakt</a>
-        <a href="/presskit">Press kit</a>
+      <nav aria-label={t.footer.label}>
+        <a href="/zespol">{t.nav.about}</a>
+        <a href="/gry">{t.nav.games}</a>
+        <a href="/targi">{t.nav.fairs}</a>
+        <a href="/kontakt">{t.nav.contact}</a>
+        <a href="/presskit">{t.footer.presskit}</a>
       </nav>
       <span class="copy">
-        © {year} Bielsania. Wszelkie prawa zastrzeżone.
+        {t.footer.copyright(year)}
         <span class="legal">
-          <a href="/polityka-prywatnosci">Polityka prywatności</a>
-          <a href="/polityka-cookies">Polityka cookies</a>
+          <a href="/polityka-prywatnosci">{t.footer.privacy}</a>
+          <a href="/polityka-cookies">{t.footer.cookies}</a>
           {
             ADS_ID && (
               <button type="button" data-cookie-settings>
-                Ustawienia cookies
+                {t.footer.cookieSettings}
               </button>
             )
           }
@@ -30,14 +31,16 @@ const year = new Date().getFullYear();
       </span>
       <span class="end">
         <span>
-          Stronę wykonali <a
-            href="https://adamusdev.pl"
-            target="_blank"
-            rel="noopener">AdamusDEV</a
-          > i
+          {t.footer.builtBy}
+          <a href="https://adamusdev.pl" target="_blank" rel="noopener"
+            >AdamusDEV</a
+          >
+          {t.footer.and}
           <a href="/zespol/janusz">yanushevitz</a>
         </span>
-        <a class="top" href="#">Na start <span aria-hidden="true">↑</span></a>
+        <a class="top" href="#"
+          >{t.footer.toTop} <span aria-hidden="true">↑</span></a
+        >
       </span>
     </div>
   </div>

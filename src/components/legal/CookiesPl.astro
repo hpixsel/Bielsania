@@ -1,0 +1,176 @@
+---
+import { ADS_ID } from "../../config";
+
+const EMAIL = "info@bielsania.com";
+const n = ADS_ID ? 5 : 4;
+---
+
+<h2>1. Czym są pliki cookie</h2>
+<p>
+  Pliki cookie (ciasteczka) to małe pliki tekstowe zapisywane na Twoim
+  urządzeniu przez przeglądarkę podczas odwiedzania stron internetowych.
+  Podobnie działają inne technologie, np. pamięć lokalna przeglądarki czy
+  piksele śledzące – w tej polityce nazywamy je wszystkie „plikami cookie”.
+</p>
+
+<h2>2. Kto odpowiada za pliki cookie</h2>
+<p>
+  Za pliki cookie na tej stronie odpowiada <strong>Kacper Janusz</strong>, osoba
+  prowadząca serwis Bielsania Entertainment. Kontakt:
+  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Więcej o tym, jak przetwarzamy dane,
+  przeczytasz w
+  <a href="/polityka-prywatnosci">Polityce prywatności</a>.
+</p>
+
+{
+  ADS_ID ? (
+    <>
+      <h2>3. Jakich plików cookie używamy</h2>
+      <p>
+        Sama strona nie zapisuje własnych plików cookie. Pliki cookie zapisuje{" "}
+        <strong>Google Ads</strong> (tag Google, gtag.js), z którego korzystamy,
+        żeby mierzyć skuteczność naszych kampanii reklamowych – np. ile osób
+        trafiło na stronę z reklamy i co na niej zrobiło. Nie używamy
+        remarketingu ani reklam spersonalizowanych – te funkcje są w tagu
+        wyłączone.{" "}
+        <strong>
+          Tag Google Ads uruchamia się wyłącznie po wyrażeniu przez Ciebie zgody
+        </strong>
+        w banerze wyświetlanym przy pierwszej wizycie. Dopóki jej nie wyrazisz,
+        strona w ogóle nie łączy się z Google Ads.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Dostawca</th>
+              <th scope="col">Przykładowe pliki</th>
+              <th scope="col">Cel</th>
+              <th scope="col">Czas przechowywania</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Google Ads</td>
+              <td>_gcl_au, _gcl_aw, test_cookie</td>
+              <td>pomiar ruchu na stronie, konwersji i skuteczności reklam</td>
+              <td>od kilku minut do 13 miesięcy</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Dokładną listę plików i sposób, w jaki Google wykorzystuje zebrane
+        informacje, opisuje
+        <a
+          href="https://policies.google.com/technologies/cookies?hl=pl"
+          target="_blank"
+          rel="noopener"
+        >
+          polityka cookies Google
+        </a>
+        oraz strona
+        <a
+          href="https://policies.google.com/technologies/partner-sites?hl=pl"
+          target="_blank"
+          rel="noopener"
+        >
+          „Jak Google wykorzystuje informacje z witryn korzystających z jego
+          usług”
+        </a>
+        .
+      </p>
+      <p>
+        Twój wybór (zgoda albo jej brak) zapamiętujemy w pamięci lokalnej
+        przeglądarki (localStorage) pod nazwą
+        <code>cookie-consent</code>, żeby baner nie pojawiał się przy każdej
+        wizycie. Ten zapis jest niezbędny do respektowania Twojej decyzji, nie
+        służy do śledzenia i pozostaje w przeglądarce, dopóki go nie usuniesz.
+      </p>
+
+      <h2>4. Jak zmienić decyzję</h2>
+      <p>
+        Zgodę możesz w każdej chwili wyrazić albo wycofać, klikając{" "}
+        <strong>„Ustawienia cookies”</strong> w stopce strony. Po wycofaniu
+        zgody usuwamy pliki cookie Google Ads zapisane na naszej domenie i
+        wyłączamy tag Google Ads. Wycofanie zgody nie wpływa na zgodność z
+        prawem tego, co działo się przed nim.
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>3. Jakich plików cookie używamy</h2>
+      <p>
+        <strong>Żadnych.</strong> Strona nie zapisuje plików cookie i nie
+        korzysta z narzędzi analitycznych ani reklamowych, które śledziłyby
+        Twoją aktywność. Dlatego nie wyświetlamy banera z prośbą o zgodę.
+      </p>
+      <p>
+        Jeśli w przyszłości zaczniemy korzystać z takich narzędzi,
+        zaktualizujemy tę politykę i przed zapisaniem jakichkolwiek plików
+        cookie poprosimy Cię o zgodę.
+      </p>
+    </>
+  )
+}
+
+<h2>{n}. Jak zarządzać plikami cookie w przeglądarce</h2>
+<p>
+  Możesz też w każdej chwili zablokować lub usunąć pliki cookie w ustawieniach
+  swojej przeglądarki. Instrukcje znajdziesz na stronach producentów:
+</p>
+<ul>
+  <li>
+    <a
+      href="https://support.google.com/chrome/answer/95647?hl=pl"
+      target="_blank"
+      rel="noopener">Google Chrome</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://support.mozilla.org/pl/kb/usuwanie-ciasteczek-i-danych-stron-firefox"
+      target="_blank"
+      rel="noopener">Mozilla Firefox</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://support.apple.com/pl-pl/guide/safari/sfri11471/mac"
+      target="_blank"
+      rel="noopener">Safari</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://support.microsoft.com/pl-pl/microsoft-edge/usuwanie-plik%C3%B3w-cookie-w-przegl%C4%85darce-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"
+      target="_blank"
+      rel="noopener">Microsoft Edge</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://help.opera.com/pl/latest/web-preferences/#cookies"
+      target="_blank"
+      rel="noopener">Opera</a
+    >
+  </li>
+</ul>
+{
+  ADS_ID && (
+    <p>
+      Spersonalizowane reklamy Google możesz też wyłączyć na stronie
+      <a href="https://adssettings.google.com" target="_blank" rel="noopener">
+        Moje centrum reklam
+      </a>
+      . Zablokowanie plików cookie nie wpływa na działanie naszej strony –
+      wszystkie jej funkcje pozostaną dostępne.
+    </p>
+  )
+}
+
+<h2>{n + 1}. Zmiany polityki</h2>
+<p>
+  Jeśli zmienimy narzędzia, z których korzystamy, zaktualizujemy tę politykę.
+  Datę ostatniej zmiany podajemy na górze strony.
+</p>

@@ -1,9 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Targ from "../components/Targ.astro";
-import { getCollection } from "astro:content";
+import { t } from "../i18n";
+import { getLocalized } from "../i18n/content";
 
-const targi = (await getCollection("targi")).sort(
+const targi = (await getLocalized("targi")).sort(
   (a, b) => a.data.date - b.data.date,
 );
 
@@ -15,17 +16,11 @@ const place = (i: number) => {
 };
 ---
 
-<Layout
-  title="Targi"
-  description="Historia targów i wydarzeń branżowych, w których wzięło udział studio Bielsania Entertainment."
->
+<Layout title={t.pages.fairs.title} description={t.pages.fairs.description}>
   <header class="page-head lamp">
     <div class="wrap">
-      <h1>Nasza trasa</h1>
-      <p>
-        Targi i wydarzenia, na których pokazywaliśmy Turbo Liar - od pierwszego
-        stoiska do ostatniego.
-      </p>
+      <h1>{t.pages.fairs.heading}</h1>
+      <p>{t.pages.fairs.intro}</p>
     </div>
   </header>
 
@@ -43,7 +38,7 @@ const place = (i: number) => {
           ))}
         </div>
       ) : (
-        <p class="muted">Wkrótce pojawi się tutaj historia targów.</p>
+        <p class="muted">{t.pages.fairs.empty}</p>
       )
     }
   </div>

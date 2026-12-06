@@ -1,10 +1,12 @@
 ---
+import { t } from "../i18n";
+
 interface Props {
   imgs: string[];
   title: string;
 }
 const { imgs, title } = Astro.props;
-const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
+const alt = (i: number) => t.gallery.screenshotAlt(title, i + 1);
 ---
 
 <div class="sg" data-store-gallery>
@@ -12,12 +14,12 @@ const alt = (i: number) => `${title} - zrzut ekranu ${i + 1}`;
     class="sg-main"
     data-lightbox-open="game"
     data-index="0"
-    aria-label="Powiększ zdjęcie"
+    aria-label={t.gallery.enlarge}
   >
     <img src={imgs[0]} alt={alt(0)} width="1920" height="1080" />
   </button>
 
-  <div class="sg-thumbs" role="tablist" aria-label="Zrzuty ekranu">
+  <div class="sg-thumbs" role="tablist" aria-label={t.gallery.screenshots}>
     {
       imgs.map((src, i) => (
         <button

@@ -1,14 +1,16 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
+import { SITES } from "./src/i18n/sites.ts";
 
-import sitemap from '@astrojs/sitemap';
+const lang = process.env.PUBLIC_LANG === "en" ? "en" : "pl";
 
-// https://astro.build/config
 export default defineConfig({
-  site: "https://entertainment.bielsania.pl",
+  site: SITES[lang],
+  outDir: `./dist/${lang}`,
   compressHTML: false,
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/wyslane'),
+      filter: (page) => !page.includes("/wyslane"),
     }),
-  ]
+  ],
 });

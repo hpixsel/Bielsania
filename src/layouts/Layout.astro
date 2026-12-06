@@ -5,6 +5,7 @@ import Lightbox from "../components/Lightbox.astro";
 import EasterEgg from "../components/EasterEgg.astro";
 import CookieBanner from "../components/CookieBanner.astro";
 import { ADS_ID } from "../config";
+import { LANG, OTHER_LANG, t, otherLangUrl } from "../i18n";
 import { ClientRouter } from "astro:transitions";
 
 import "@fontsource/chakra-petch/latin-500.css";
@@ -31,9 +32,9 @@ interface Props {
   overlayNav?: boolean;
 }
 
-const SITE_NAME = "Bielsania Entertainment";
-const DEFAULT_TITLE = "Bielsania Entertainment – polskie studio gier z Bielska-Białej";
-const DEFAULT_DESCRIPTION = "Bielsania Entertainment to niezależne studio gier z Bielska-Białej. Tworzymy Turbo Liar: Rust & Fast – narracyjną grę wyścigową osadzoną w realiach PRL.";
+const SITE_NAME = t.siteName;
+const DEFAULT_TITLE = t.defaultTitle;
+const DEFAULT_DESCRIPTION = t.defaultDescription;
 const DEFAULT_IMAGE = "/gry/tsp/TLRF2.png";
 
 const { title, description, image, noindex = false, overlayNav = false } = Astro.props;
@@ -43,6 +44,10 @@ const PREVIEW = import.meta.env.PUBLIC_PREVIEW === "1";
 const pageTitle = title ? `${title} – ${SITE_NAME}` : DEFAULT_TITLE;
 const pageDescription = description ?? DEFAULT_DESCRIPTION;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const alternateURLs = {
+  [LANG]: canonicalURL.toString(),
+  [OTHER_LANG]: otherLangUrl(Astro.url.pathname),
+};
 const ogImageURL = new URL(image ?? DEFAULT_IMAGE, Astro.site);
 
 const organizationSchema = {
@@ -62,20 +67,26 @@ const organizationSchema = {
 ---
 
 <!doctype html>
-<html lang="pl">
+<html lang={t.htmlLang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={pageDescription} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
+    {
+      !noindex &&
+        Object.entries(alternateURLs).map(([lang, href]) => (
+          <link rel="alternate" hreflang={lang} href={href} />
+        ))
+    }
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale" content={t.ogLocale} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
@@ -129,7 +140,7 @@ const organizationSchema = {
   </head>
 
   <body>
-    <a class="skip-link" href="#tresc">Przejdź do treści</a>
+    <a class="skip-link" href="#tresc">{t.skipLink}</a>
     <Navbar overlay={overlayNav} />
     <main id="tresc" class={overlayNav ? "main" : "main main--offset"}>
       <slot />

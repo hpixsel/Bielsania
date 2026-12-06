@@ -1,9 +1,13 @@
+---
+import { t } from "../i18n";
+---
+
 <section class="about lamp">
   <div class="wrap about-grid reveal">
     <div class="about-photo">
       <img
         src="/img/panel.webp"
-        alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar"
+        alt={t.about.photoAlt}
         loading="lazy"
         width="770"
         height="450"
@@ -11,19 +15,10 @@
     </div>
     <div class="about-text">
       <h2>Bielsania</h2>
-      <p class="lead">
-        Niezależne studio gier z Bielska-Białej. Wszystko zaczęło się w
-        technikum, od wizji gry, która pokaże polskie realia w cyfrowym świecie.
-      </p>
-      <p>
-        Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI
-        wieku. Dzięki nim możemy przekazać to, na czym zależy nam najbardziej -
-        klimat. Długa praca i nauka zaczęły przynosić efekty, a my dostaliśmy
-        szansę, żeby pokazać Wam coś, co pobudzi wyobraźnię i skłoni do
-        refleksji.
-      </p>
+      <p class="lead">{t.about.lead}</p>
+      <p>{t.about.text}</p>
 
-      <a class="btn-ghost" href="/zespol">Poznaj nas</a>
+      <a class="btn-ghost" href="/zespol">{t.about.cta}</a>
     </div>
   </div>
 </section>

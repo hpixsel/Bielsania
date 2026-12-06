@@ -1,5 +1,6 @@
 ---
 import Steam from "./icons/Steam.astro";
+import { t } from "../i18n";
 const { title, steam, description, img, logo, url } = Astro.props;
 ---
 
@@ -12,7 +13,7 @@ const { title, steam, description, img, logo, url } = Astro.props;
     <h2><a href={"/gry/" + url}>{title}</a></h2>
     {description && <p>{description}</p>}
     <div class="game-btns">
-      <a class="btn-ghost" href={"/gry/" + url}>Zobacz grę</a>
+      <a class="btn-ghost" href={"/gry/" + url}>{t.common.seeGame}</a>
       {
         steam && (
           <a class="btn-steam" href={steam} target="_blank" rel="noopener">

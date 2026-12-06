@@ -1,22 +1,23 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { t } from "../i18n";
+
+const c = t.pages.notFound;
 ---
 
-<Layout title="Nie znaleziono strony" noindex>
+<Layout title={c.title} noindex>
   <div class="wrap nf lamp">
     <p class="nf-code" aria-hidden="true">4<span>0</span>4</p>
-    <h1>Zjechaliśmy z trasy</h1>
-    <p class="nf-desc">
-      Dziadek Józek przysięga, że ta strona jeszcze przed chwilą tu była. Ale
-      wiesz, jak to jest z jego opowieściami…
-    </p>
+    <h1>{c.heading}</h1>
+    <p class="nf-desc">{c.text}</p>
     <div class="nf-road" aria-hidden="true"></div>
     <div class="nf-btns">
-      <a class="btn-sodium" href="/">Wracamy na główną</a>
-      <a class="btn-ghost" href="/gry">Zobacz nasze gry</a>
+      <a class="btn-sodium" href="/">{c.home}</a>
+      <a class="btn-ghost" href="/gry">{c.games}</a>
     </div>
     <p class="nf-hint">
-      Psst… spróbuj wpisać na klawiaturze <kbd>maluch</kbd>.
+      {c.hintBefore}
+      <kbd>{c.hintWord}</kbd>.
     </p>
   </div>
 </Layout>

@@ -1,6 +1,7 @@
 ---
-import { romanMonthYear, targThumb } from "../utils/date";
+import { formatMonthYear, targThumb } from "../utils/date";
 import Crew from "./Crew.astro";
+import { t } from "../i18n";
 
 const { body, data, slug, style } = Astro.props;
 
@@ -26,16 +27,16 @@ function excerpt(text: string, maxLength = 140): string {
   </a>
   <div class="targ-text">
     <h2><a href={"/targi/" + slug}>{data.name}</a></h2>
-    <time>{romanMonthYear(data.date)}</time>
+    <time>{formatMonthYear(data.date)}</time>
     <p class="loc">{data.location}</p>
     {body && <p class="desc">{excerpt(body)}</p>}
     <div class="links">
       <div class="links-text">
-        <a class="link" href={"/targi/" + slug}>Relacja i zdjęcia</a>
+        <a class="link" href={"/targi/" + slug}>{t.fair.report}</a>
         {
           data.link && (
             <a class="ext" href={data.link} target="_blank" rel="noopener">
-              Strona wydarzenia ↗
+              {t.common.eventPage}
             </a>
           )
         }

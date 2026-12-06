@@ -1,5 +1,6 @@
 ---
 import Layout from "./Layout.astro";
+import { t } from "../i18n";
 
 interface Props {
   title: string;
@@ -15,7 +16,7 @@ const { title, description, updated } = Astro.props;
   <header class="page-head lamp">
     <div class="wrap">
       <h1>{title}</h1>
-      <p>Ostatnia aktualizacja: {updated}</p>
+      <p>{t.legal.lastUpdated} {updated}</p>
     </div>
   </header>
 

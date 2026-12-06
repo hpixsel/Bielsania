@@ -1,29 +1,25 @@
 ---
 import fs from "node:fs";
-import { getCollection } from "astro:content";
+import { getLocalized } from "../i18n/content";
 import Layout from "../layouts/Layout.astro";
 import socials from "../components/socials.json";
 import Steam from "../components/icons/Steam.astro";
-import { romanMonthYear } from "../utils/date";
+import { formatMonthYear } from "../utils/date";
+import { t } from "../i18n";
+
+const k = t.pages.presskit;
 
 const EMAIL = "info@bielsania.com";
 
-const game = (await getCollection("games"))
+const game = (await getLocalized("games"))
   .filter((g) => g.data.inDevelopment)
   .sort((a, b) => b.data.added - a.data.added)[0];
-const team = (await getCollection("team")).sort((a, b) =>
+const team = (await getLocalized("team")).sort((a, b) =>
   a.data.name.localeCompare(b.data.name),
 );
-const targi = (await getCollection("targi")).sort(
+const targi = (await getLocalized("targi")).sort(
   (a, b) => b.data.date - a.data.date,
 );
-
-const plural = (n: number, one: string, few: string, many: string) =>
-  n === 1
-    ? one
-    : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
-      ? few
-      : many;
 
 const shortText = game?.data.description ?? "";
 const longText = game?.body.trim() ?? "";
@@ -43,32 +39,26 @@ const logo = game?.data.logo ? "/gry" + game.data.logo : undefined;
 const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
 ---
 
-<Layout
-  title="Press kit"
-  description="Press kit Bielsania Entertainment i gry Turbo Liar: Rust & Fast – fakty, opisy, logo i zrzuty ekranu."
->
+<Layout title={k.title} description={k.description}>
   <header class="page-head lamp">
     <div class="wrap">
-      <h1>Press kit</h1>
-      <p>
-        Fakty, opisy i materiały o studiu i grze w jednym miejscu. Potrzebujesz
-        czegoś więcej? Napisz do nas.
-      </p>
+      <h1>{k.title}</h1>
+      <p>{k.intro}</p>
       <a class="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
     </div>
   </header>
 
   <div class="wrap kit">
     <section aria-labelledby="facts-title" class="reveal">
-      <h2 id="facts-title">W skrócie</h2>
+      <h2 id="facts-title">{k.facts}</h2>
       <dl class="rows">
-        <div><dt>Studio</dt><dd>Bielsania Entertainment</dd></div>
-        <div><dt>Siedziba</dt><dd>Bielsko-Biała, Polska</dd></div>
+        <div><dt>{k.studio}</dt><dd>Bielsania Entertainment</dd></div>
+        <div><dt>{k.location}</dt><dd>{k.locationValue}</dd></div>
         {
           game && (
             <div>
               <>
-                <dt>Gra</dt>
+                <dt>{k.game}</dt>
                 <dd>{game.data.title}</dd>
               </>
             </div>
@@ -78,8 +68,12 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
           game && (
             <div>
               <>
-                <dt>Status</dt>
-                <dd>{game.data.inDevelopment ? "W produkcji" : "Wydana"}</dd>
+                <dt>{k.status}</dt>
+                <dd>
+                  {game.data.inDevelopment
+                    ? t.common.inDevelopment
+                    : k.released}
+                </dd>
               </>
             </div>
           )
@@ -87,35 +81,34 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
         {
           game?.data.steam && (
             <div>
-              <dt>Steam</dt>
+              <dt>{k.steam}</dt>
               <dd>
                 <a href={game.data.steam} target="_blank" rel="noopener">
-                  Strona gry na Steamie ↗
+                  {k.steamLink}
                 </a>
               </dd>
             </div>
           )
         }
         <div>
-          <dt>Zespół</dt><dd>
+          <dt>{k.team}</dt><dd>
             {team.length}
-            {plural(team.length, "osoba", "osoby", "osób")}
+            {k.people(team.length)}
           </dd>
         </div>
         {
           targi.length > 0 && (
             <div>
-              <dt>Targi</dt>
+              <dt>{k.fairs}</dt>
               <dd>
-                {targi.length}{" "}
-                {plural(targi.length, "wydarzenie", "wydarzenia", "wydarzeń")},
-                od {targi.at(-1)?.data.name} po {targi[0].data.name}
+                {targi.length} {k.events(targi.length)},
+                {k.fromTo(targi.at(-1)!.data.name, targi[0].data.name)}
               </dd>
             </div>
           )
         }
         <div>
-          <dt>Kontakt</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+          <dt>{k.contact}</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
         </div>
       </dl>
     </section>
@@ -123,34 +116,39 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     {
       game && (
         <section aria-labelledby="desc-title" class="reveal">
-          <h2 id="desc-title">O grze</h2>
+          <h2 id="desc-title">{k.aboutGame}</h2>
           <div class="copy">
             <div class="copy-head">
-              <h3>Krótki opis</h3>
+              <h3>{k.shortDescription}</h3>
               <button
                 class="btn-ghost copy-btn"
                 type="button"
                 data-copy="short"
               >
-                Kopiuj
+                {k.copy}
               </button>
             </div>
             <p id="copy-short">{shortText}</p>
           </div>
           <div class="copy">
             <div class="copy-head">
-              <h3>Pełny opis</h3>
-              <button
-                class="btn-ghost copy-btn"
-                type="button"
-                data-copy="long"
-              >
-                Kopiuj
+              <h3>{k.fullDescription}</h3>
+              <button class="btn-ghost copy-btn" type="button" data-copy="long">
+                {k.copy}
               </button>
             </div>
             <p id="copy-long">{longText}</p>
           </div>
-          <p class="copy-status" role="status" aria-live="polite" />
+          <p
+            class="copy-status"
+            role="status"
+            aria-live="polite"
+            data-copy-label={k.copy}
+            data-copied-label={k.copied}
+            data-selected-label={k.selected}
+            data-copied-status={k.copiedStatus}
+            data-failed-status={k.copyFailed}
+          />
           {game.data.steam && (
             <a
               class="btn-steam"
@@ -158,7 +156,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
               target="_blank"
               rel="noopener"
             >
-              <Steam /> {game.data.title} na Steamie
+              <Steam /> {t.common.steamPage(game.data.title)}
             </a>
           )}
         </section>
@@ -166,12 +164,12 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     }
 
     <section aria-labelledby="assets-title" class="reveal">
-      <h2 id="assets-title">Do pobrania</h2>
+      <h2 id="assets-title">{k.downloads}</h2>
       <ul class="assets">
         <li>
           <a class="asset" href="/logo.svg" download="bielsania-logo.svg">
             <span class="asset-logo"><img src="/logo.svg" alt="" /></span>
-            <span class="asset-label">Logo studia <small>SVG</small></span>
+            <span class="asset-label">{k.studioLogo} <small>SVG</small></span>
           </a>
         </li>
         {
@@ -182,7 +180,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
                   <img src={logo} alt="" />
                 </span>
                 <span class="asset-label">
-                  Logo gry <small>PNG</small>
+                  {k.gameLogo} <small>PNG</small>
                 </span>
               </a>
             </li>
@@ -191,10 +189,10 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
         {
           poster && (
             <li>
-              <a class="asset" href={poster} download="turbo-liar-plakat.webp">
+              <a class="asset" href={poster} download={k.posterFile}>
                 <img loading="lazy" src={poster} alt="" class="asset-poster" />
                 <span class="asset-label">
-                  Plakat <small>WEBP</small>
+                  {k.poster} <small>WEBP</small>
                 </span>
               </a>
             </li>
@@ -206,7 +204,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
               <a class="asset" href={s.full} download={s.name}>
                 <img loading="lazy" src={s.preview} alt="" />
                 <span class="asset-label">
-                  Zrzut ekranu {i + 1} <small>{s.ext}</small>
+                  {k.screenshot} {i + 1} <small>{s.ext}</small>
                 </span>
               </a>
             </li>
@@ -216,7 +214,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     </section>
 
     <section aria-labelledby="team-title" class="reveal">
-      <h2 id="team-title">Kto za tym stoi</h2>
+      <h2 id="team-title">{k.whoIsBehind}</h2>
       <dl class="rows">
         {
           team.map((p) => (
@@ -227,17 +225,17 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
           ))
         }
       </dl>
-      <a class="link more" href="/zespol">Pełne sylwetki zespołu</a>
+      <a class="link more" href="/zespol">{k.fullProfiles}</a>
     </section>
 
     {
       targi.length > 0 && (
         <section aria-labelledby="events-title" class="reveal">
-          <h2 id="events-title">Gdzie pokazywaliśmy grę</h2>
+          <h2 id="events-title">{k.whereShown}</h2>
           <dl class="rows">
             {targi.map((t) => (
               <div>
-                <dt class="rows-date">{romanMonthYear(t.data.date)}</dt>
+                <dt class="rows-date">{formatMonthYear(t.data.date)}</dt>
                 <dd>
                   <a href={"/targi/" + t.slug}>{t.data.name}</a>
                   <small>{t.data.location}</small>
@@ -250,7 +248,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
     }
 
     <section aria-labelledby="links-title" class="reveal">
-      <h2 id="links-title">Gdzie nas szukać</h2>
+      <h2 id="links-title">{k.whereToFind}</h2>
       <ul class="links">
         {
           socials.socials.map((s) => (
@@ -265,7 +263,8 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
           <a
             href="https://patronite.pl/Bielsania"
             target="_blank"
-            rel="noopener">Patronite ↗</a>
+            rel="noopener">Patronite ↗</a
+          >
         </li>
       </ul>
     </section>
@@ -277,6 +276,7 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
 
   onPage((signal) => {
     const status = document.querySelector<HTMLElement>(".copy-status");
+    const label = (name: string) => status?.dataset[name] ?? "";
     document
       .querySelectorAll<HTMLButtonElement>("[data-copy]")
       .forEach((btn) => {
@@ -287,16 +287,14 @@ const poster = game?.data.poster ? "/gry" + game.data.poster : undefined;
             const text = el?.textContent ?? "";
             try {
               await navigator.clipboard.writeText(text);
-              btn.textContent = "Skopiowano ✓";
-              if (status) status.textContent = "Opis skopiowany do schowka.";
+              btn.textContent = label("copiedLabel");
+              if (status) status.textContent = label("copiedStatus");
             } catch {
               if (el) getSelection()?.selectAllChildren(el);
-              btn.textContent = "Zaznaczono";
-              if (status)
-                status.textContent =
-                  "Nie udało się skopiować automatycznie - tekst jest zaznaczony, skopiuj go ręcznie.";
+              btn.textContent = label("selectedLabel");
+              if (status) status.textContent = label("failedStatus");
             }
-            setTimeout(() => (btn.textContent = "Kopiuj"), 2500);
+            setTimeout(() => (btn.textContent = label("copyLabel")), 2500);
           },
           { signal },
         );

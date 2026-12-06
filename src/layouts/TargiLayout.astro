@@ -1,7 +1,8 @@
 ---
 import Layout from "./Layout.astro";
 import Crew from "../components/Crew.astro";
-import { romanMonthYear, targImg, targThumb } from "../utils/date";
+import { t } from "../i18n";
+import { formatMonthYear, targImg, targThumb } from "../utils/date";
 
 const { frontmatter } = Astro.props;
 
@@ -33,16 +34,16 @@ const eventSchema = {
 
 <Layout
   title={frontmatter.name}
-  description={`${frontmatter.name} – ${frontmatter.location}. Zobacz relację ze stoiska Bielsania Entertainment.`}
+  description={t.fairLayout.description(frontmatter.name, frontmatter.location)}
   image={coverImage}
 >
   <script type="application/ld+json" set:html={JSON.stringify(eventSchema)} />
 
   <header class="page-head lamp">
     <div class="wrap">
-      <a class="back" href="/targi">← Nasza trasa</a>
+      <a class="back" href="/targi">{t.fairLayout.back}</a>
       <h1>{frontmatter.name}</h1>
-      <time>{romanMonthYear(frontmatter.date)}</time>
+      <time>{formatMonthYear(frontmatter.date)}</time>
       <p class="loc">{frontmatter.location}</p>
       {
         frontmatter.link && (
@@ -52,7 +53,7 @@ const eventSchema = {
             target="_blank"
             rel="noopener"
           >
-            Strona wydarzenia ↗
+            {t.common.eventPage}
           </a>
         )
       }
@@ -67,7 +68,7 @@ const eventSchema = {
     {
       frontmatter.team?.length > 0 && (
         <section class="crew reveal">
-          <h2>Na miejscu</h2>
+          <h2>{t.fairLayout.onSite}</h2>
           <Crew slugs={frontmatter.team} />
         </section>
       )
@@ -80,7 +81,7 @@ const eventSchema = {
             <a href={targImg(img)} data-lightbox="targ">
               <img
                 src={targThumb(img)}
-                alt={`${frontmatter.name} – zdjęcie ${i + 1}`}
+                alt={t.fairLayout.photoAlt(frontmatter.name, i + 1)}
                 loading="lazy"
               />
             </a>

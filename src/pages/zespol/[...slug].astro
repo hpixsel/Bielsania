@@ -1,10 +1,11 @@
 ---
-import { getCollection } from "astro:content";
+import { getLocalized } from "../../i18n/content";
 import Layout from "../../layouts/Layout.astro";
-import { romanMonthYear, targThumb } from "../../utils/date";
+import { t } from "../../i18n";
+import { formatMonthYear, targThumb } from "../../utils/date";
 
 export async function getStaticPaths() {
-  const team = (await getCollection("team")).sort((a, b) =>
+  const team = (await getLocalized("team")).sort((a, b) =>
     a.data.name.localeCompare(b.data.name),
   );
   return team.map((entry, i) => ({
@@ -21,12 +22,12 @@ const { entry, prev, next } = Astro.props;
 const { data } = entry;
 const bio = (entry.body ?? "").trim();
 
-const games = (await getCollection("games"))
+const games = (await getLocalized("games"))
   .map((g) => ({ g, member: g.data.team.find((m) => m.name === data.name) }))
   .filter((x) => x.member);
 
-const events = (await getCollection("targi"))
-  .filter((t) => t.data.team?.includes(entry.slug))
+const events = (await getLocalized("targi"))
+  .filter((fair) => fair.data.team?.includes(entry.slug))
   .sort((a, b) => b.data.date - a.data.date);
 
 const links = [
@@ -38,7 +39,11 @@ const links = [
 
 <Layout
   title={data.name}
-  description={`${data.name}${data.nickname ? ` (@${data.nickname})` : ""} - ${data.role.join(", ")}. Zespół Bielsania Entertainment.`}
+  description={t.pages.member.description(
+    data.name,
+    data.nickname,
+    data.role.join(", "),
+  )}
   image={"/zespol/" + data.img}
 >
   <header class="page-head lamp">
@@ -70,7 +75,7 @@ const links = [
     games.length > 0 && (
       <section class="works">
         <div class="wrap">
-          <h2 class="reveal">Pracuje nad</h2>
+          <h2 class="reveal">{t.pages.member.worksOn}</h2>
           <div class="works-list">
             {games.map(({ g, member }) => (
               <a class="work reveal" href={"/gry/" + g.slug}>
@@ -91,18 +96,20 @@ const links = [
     events.length > 0 && (
       <section class="events">
         <div class="wrap">
-          <h2 class="reveal">Na targach</h2>
+          <h2 class="reveal">{t.pages.member.atFairs}</h2>
           <ul class="events-list reveal">
-            {events.map((t) => (
+            {events.map((fair) => (
               <li>
-                <a href={"/targi/" + t.slug}>
-                  {t.data.img && (
-                    <img src={targThumb(t.data.img)} alt="" loading="lazy" />
+                <a href={"/targi/" + fair.slug}>
+                  {fair.data.img && (
+                    <img src={targThumb(fair.data.img)} alt="" loading="lazy" />
                   )}
                   <span>
-                    <b>{t.data.name}</b>
-                    <time>{romanMonthYear(t.data.date)}</time>
-                    <small>{t.data.location.replace(/,\s*Polska$/, "")}</small>
+                    <b>{fair.data.name}</b>
+                    <time>{formatMonthYear(fair.data.date)}</time>
+                    <small>
+                      {fair.data.location.replace(t.common.countrySuffix, "")}
+                    </small>
                   </span>
                 </a>
               </li>
@@ -113,11 +120,11 @@ const links = [
     )
   }
 
-  <nav class="wrap pager" aria-label="Inne osoby z zespołu">
+  <nav class="wrap pager" aria-label={t.pages.member.pagerLabel}>
     <a href={"/zespol/" + prev.slug}
       ><span aria-hidden="true">←</span> {prev.data.name}</a
     >
-    <a href="/zespol">Cały zespół</a>
+    <a href="/zespol">{t.pages.member.wholeTeam}</a>
     <a href={"/zespol/" + next.slug}
       >{next.data.name} <span aria-hidden="true">→</span></a
     >

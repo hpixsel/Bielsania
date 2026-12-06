@@ -1,5 +1,6 @@
 ---
 import Steam from "./icons/Steam.astro";
+import { t } from "../i18n";
 const { game } = Astro.props;
 const logo = game.data.logo ? "/gry" + game.data.logo : undefined;
 const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
@@ -8,11 +9,8 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
 <section class="cta lamp">
   <div class="wrap cta-grid reveal">
     <div class="cta-text">
-      <h2>Sprawdź sam, ile w tym prawdy</h2>
-      <p>
-        Dodaj Turbo Liar do listy życzeń na Steamie. W dniu premiery Steam da Ci
-        znać.
-      </p>
+      <h2>{t.cta.title}</h2>
+      <p>{t.cta.text}</p>
       <div class="cta-btns">
         {
           game.data.steam && (
@@ -22,11 +20,13 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
               target="_blank"
               rel="noopener"
             >
-              <Steam /> Dodaj do listy życzeń
+              <Steam /> {t.common.wishlist}
             </a>
           )
         }
-        <a class="btn-ghost" href={"/gry/" + game.slug}>Więcej o grze</a>
+        <a class="btn-ghost" href={"/gry/" + game.slug}
+          >{t.common.moreAboutGame}</a
+        >
       </div>
     </div>
 
@@ -35,7 +35,7 @@ const image = "/gry" + (game.data.imgs[1] ?? game.data.imgs[0]);
       href={game.data.steam ?? "/gry/" + game.slug}
       target={game.data.steam ? "_blank" : undefined}
       rel={game.data.steam ? "noopener" : undefined}
-      aria-label={`${game.data.title} na Steamie`}
+      aria-label={t.common.steamPage(game.data.title)}
     >
       <img class="capsule-bg" src={image} alt="" loading="lazy" />
       {

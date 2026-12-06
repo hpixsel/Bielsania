@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import { getLocalized } from "../i18n/content";
+import { t } from "../i18n";
 
 interface Props {
   slugs?: string[];
@@ -7,7 +8,7 @@ interface Props {
 }
 const { slugs = [], variant = "list" } = Astro.props;
 
-const team = await getCollection("team");
+const team = await getLocalized("team");
 const people = slugs
   .map((s) => team.find((t) => t.slug === s))
   .filter((p) => p !== undefined);
@@ -18,7 +19,9 @@ const people = slugs
     (variant === "stack" ? (
       <div
         class="stack"
-        aria-label={"Na miejscu: " + people.map((p) => p.data.name).join(", ")}
+        aria-label={
+          `${t.fairLayout.onSite}: ` + people.map((p) => p.data.name).join(", ")
+        }
       >
         {people.map((p) => (
           <a href={"/zespol/" + p.slug} title={p.data.name}>

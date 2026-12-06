@@ -1,0 +1,174 @@
+---
+import { ADS_ID } from "../../config";
+
+const EMAIL = "info@bielsania.com";
+const n = ADS_ID ? 5 : 4;
+---
+
+<h2>1. What cookies are</h2>
+<p>
+  Cookies are small text files stored on your device by your browser when you
+  visit websites. Other technologies work similarly, such as the browser's local
+  storage or tracking pixels – in this policy we call all of them “cookies”.
+</p>
+
+<h2>2. Who is responsible for cookies</h2>
+<p>
+  <strong>Kacper Janusz</strong>, the person running the Bielsania Entertainment
+  website, is responsible for cookies on this website. Contact:
+  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. You can read more about how we
+  process data in the <a href="/polityka-prywatnosci">Privacy policy</a>.
+</p>
+
+{
+  ADS_ID ? (
+    <>
+      <h2>3. Which cookies we use</h2>
+      <p>
+        The website itself does not store its own cookies. Cookies are stored by{" "}
+        <strong>Google Ads</strong> (the Google tag, gtag.js), which we use to
+        measure the effectiveness of our advertising campaigns – for example how
+        many people came to the website from an ad and what they did on it. We
+        do not use remarketing or personalised ads – these features are disabled
+        in the tag.{" "}
+        <strong>
+          The Google Ads tag is activated only after you give your consent
+        </strong>{" "}
+        in the banner shown on your first visit. Until you do, the website does
+        not connect to Google Ads at all.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Provider</th>
+              <th scope="col">Example files</th>
+              <th scope="col">Purpose</th>
+              <th scope="col">Retention period</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Google Ads</td>
+              <td>_gcl_au, _gcl_aw, test_cookie</td>
+              <td>
+                measuring website traffic, conversions and ad effectiveness
+              </td>
+              <td>from a few minutes to 13 months</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The full list of files and the way Google uses the collected information
+        are described in the
+        <a
+          href="https://policies.google.com/technologies/cookies?hl=en"
+          target="_blank"
+          rel="noopener"
+        >
+          Google cookie policy
+        </a>
+        and on the page
+        <a
+          href="https://policies.google.com/technologies/partner-sites?hl=en"
+          target="_blank"
+          rel="noopener"
+        >
+          “How Google uses information from sites or apps that use our services”
+        </a>
+        .
+      </p>
+      <p>
+        We remember your choice (consent or lack of it) in the browser's local
+        storage (localStorage) under the name
+        <code>cookie-consent</code>, so that the banner does not appear on every
+        visit. This entry is necessary to respect your decision, is not used for
+        tracking and stays in your browser until you delete it.
+      </p>
+
+      <h2>4. How to change your decision</h2>
+      <p>
+        You can give or withdraw your consent at any time by clicking{" "}
+        <strong>“Cookie settings”</strong> in the website footer. After you
+        withdraw consent, we delete the Google Ads cookies stored on our domain
+        and disable the Google Ads tag. Withdrawing consent does not affect the
+        lawfulness of anything that happened before it.
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>3. Which cookies we use</h2>
+      <p>
+        <strong>None.</strong> The website does not store cookies and does not
+        use analytics or advertising tools that would track your activity. That
+        is why we do not show a banner asking for consent.
+      </p>
+      <p>
+        If we start using such tools in the future, we will update this policy
+        and ask for your consent before storing any cookies.
+      </p>
+    </>
+  )
+}
+
+<h2>{n}. How to manage cookies in your browser</h2>
+<p>
+  You can also block or delete cookies at any time in your browser settings. You
+  will find instructions on the vendors' websites:
+</p>
+<ul>
+  <li>
+    <a
+      href="https://support.google.com/chrome/answer/95647?hl=en"
+      target="_blank"
+      rel="noopener">Google Chrome</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox"
+      target="_blank"
+      rel="noopener">Mozilla Firefox</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://support.apple.com/guide/safari/sfri11471/mac"
+      target="_blank"
+      rel="noopener">Safari</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://support.microsoft.com/en-us/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"
+      target="_blank"
+      rel="noopener">Microsoft Edge</a
+    >
+  </li>
+  <li>
+    <a
+      href="https://help.opera.com/en/latest/web-preferences/#cookies"
+      target="_blank"
+      rel="noopener">Opera</a
+    >
+  </li>
+</ul>
+{
+  ADS_ID && (
+    <p>
+      You can also turn off personalised Google ads on the
+      <a href="https://adssettings.google.com" target="_blank" rel="noopener">
+        My Ad Center
+      </a>
+      page. Blocking cookies does not affect how our website works – all of its
+      features remain available.
+    </p>
+  )
+}
+
+<h2>{n + 1}. Changes to this policy</h2>
+<p>
+  If we change the tools we use, we will update this policy. The date of the
+  last change is shown at the top of the page.
+</p>

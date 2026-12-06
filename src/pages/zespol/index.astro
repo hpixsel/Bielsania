@@ -1,36 +1,25 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Person from "../../components/Person.astro";
-import { getCollection } from "astro:content";
+import { t } from "../../i18n";
+import { getLocalized } from "../../i18n/content";
 
-const team = (await getCollection("team")).sort((a, b) =>
+const team = (await getLocalized("team")).sort((a, b) =>
   a.data.name.localeCompare(b.data.name),
 );
 ---
 
-<Layout
-  title="O nas"
-  description="Poznaj zespół Bielsania Entertainment – twórców gry Turbo Liar: Rust & Fast z Bielska-Białej."
->
+<Layout title={t.pages.team.title} description={t.pages.team.description}>
   <header class="page-head lamp">
     <div class="wrap intro">
       <div>
-        <h1>Kim jesteśmy</h1>
-        <p>
-          Gry komputerowe to prawdopodobnie najlepszy środek komunikacji w XXI
-          wieku. Dzięki nim możemy przekazać to, na czym nam zależy najbardziej
-          - klimat.
-        </p>
-        <p>
-          Wszystko zaczęło się w technikum, od wizji gry, która pokaże polskie
-          realia w cyfrowym świecie. Długa praca i nauka zaczęły przynosić
-          efekty, a my dostaliśmy szansę, żeby pokazać Wam coś, co - wierzymy -
-          pobudzi wyobraźnię i skłoni do refleksji.
-        </p>
+        <h1>{t.pages.team.heading}</h1>
+        <p>{t.pages.team.intro1}</p>
+        <p>{t.pages.team.intro2}</p>
       </div>
       <img
         src="/img/panel.webp"
-        alt="Zespół Bielsanii na spotkaniu autorskim o Turbo Liar"
+        alt={t.common.teamPhotoAlt}
         width="770"
         height="450"
       />
@@ -39,7 +28,7 @@ const team = (await getCollection("team")).sort((a, b) =>
 
   <section class="team">
     <div class="wrap">
-      <h2 class="reveal">Zespół</h2>
+      <h2 class="reveal">{t.pages.team.members}</h2>
       <div class="team-list">
         {team.map((p) => <Person body={p.body} data={p.data} slug={p.slug} />)}
       </div>

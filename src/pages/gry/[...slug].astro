@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
+import { getLocalized } from "../../i18n/content";
 import GameLayout from "../../layouts/GameLayout.astro";
 
 export async function getStaticPaths() {
-  const gamesEntries = await getCollection("games");
+  const gamesEntries = await getLocalized("games");
   return gamesEntries.map((entry) => ({
     params: { slug: entry.slug },
     props: { entry },
