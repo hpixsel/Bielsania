@@ -1,0 +1,5 @@
+# node_modules z serwera nie może nadpisać tego z kontenera (inna wersja Node / alpine)
+node_modules
+dist
+.astro
+.git

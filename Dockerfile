@@ -1,7 +1,9 @@
-FROM node:20-alpine AS builder
+# Strona budowana w kontenerze - wersja Node na serwerze nie ma znaczenia
+FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+# ci = dokładnie wersje z package-lock.json
+RUN npm ci
 COPY . .
 RUN npm run build
 
